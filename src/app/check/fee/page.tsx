@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { CheckResult } from "@/components/CheckResult";
 import { Citation } from "@/components/Citation";
+import { Field } from "@/components/Field";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
@@ -62,7 +63,7 @@ export default function FeeCheckPage() {
         verdict={result.verdict}
         onReset={() => setResult(null)}
         extra={
-          <section className="rounded-xl border border-black/10 bg-[var(--card)] p-4 text-sm">
+          <section className="panel text-sm">
             <p>
               <strong>{t.maxFee}:</strong> {result.fee.max_fee_lkr ?? "—"} LKR
             </p>
@@ -81,16 +82,16 @@ export default function FeeCheckPage() {
 
   return (
     <form
-      className="space-y-4 rounded-2xl border border-black/10 bg-[var(--card)] p-5"
+      className="panel space-y-4"
       onSubmit={onSubmit}
       toolname="safemigrate_form_check_fee"
       tooldescription="Check if a demanded recruitment fee in LKR exceeds official SLBFE limits"
     >
       <h1 className="text-2xl font-semibold">{t.feeTitle}</h1>
-      <label className="block text-sm">
-        {t.country}
+      <p className="text-sm text-[var(--muted)]">{t.feeHint}</p>
+      <Field label={t.country}>
         <select
-          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          className="control"
           name="country"
           toolparamdescription="Destination country"
           value={country}
@@ -100,11 +101,10 @@ export default function FeeCheckPage() {
             <option key={item}>{item}</option>
           ))}
         </select>
-      </label>
-      <label className="block text-sm">
-        {t.jobCategory}
+      </Field>
+      <Field label={t.jobCategory}>
         <select
-          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          className="control"
           name="job_category"
           toolparamdescription="Job category such as Hospitality or Domestic Work"
           value={jobCategory}
@@ -114,20 +114,19 @@ export default function FeeCheckPage() {
             <option key={item}>{item}</option>
           ))}
         </select>
-      </label>
-      <label className="block text-sm">
-        {t.amountLkr}
+      </Field>
+      <Field label={t.amountLkr}>
         <input
-          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          className="control"
           inputMode="decimal"
           name="amount_lkr"
           toolparamdescription="Fee demanded from the worker in Sri Lankan rupees"
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
         />
-      </label>
+      </Field>
       {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
-      <button className="rounded-md bg-[var(--teal)] px-4 py-2 text-white" disabled={busy} type="submit">
+      <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
         {busy ? t.loading : t.submit}
       </button>
     </form>

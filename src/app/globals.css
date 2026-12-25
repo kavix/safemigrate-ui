@@ -31,3 +31,86 @@ textarea:focus-visible {
   outline: 3px solid #0f6e6b;
   outline-offset: 2px;
 }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 60;
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.6rem 0.9rem;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.field {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.control {
+  margin-top: 0.4rem;
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgb(0 0 0 / 0.16);
+  background: white;
+  padding: 0.7rem 0.8rem;
+  font-weight: 400;
+}
+
+.hint {
+  margin-top: 0.35rem;
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.7rem;
+  padding: 0.65rem 1rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--teal);
+  color: white;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.btn-secondary {
+  border: 1px solid rgb(0 0 0 / 0.16);
+  background: white;
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  background: var(--card);
+  padding: 1.25rem;
+}

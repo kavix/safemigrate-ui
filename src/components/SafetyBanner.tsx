@@ -11,13 +11,13 @@ export function SafetyBanner() {
         <p className="text-sm font-medium sm:text-base">{t.hotlineBanner}</p>
         <div className="flex flex-wrap gap-2">
           <a
-            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[var(--navy)]"
+            className="inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-[var(--navy)]"
             href="tel:1989"
           >
             {t.call1989}
           </a>
           <Link
-            className="rounded-full border border-white px-4 py-2 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center rounded-full border border-white px-4 py-2 text-sm font-semibold"
             href="/help"
           >
             {t.urgentHelp}

@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("landing page shows SLBFE 1989 and check entry points", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /1989/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /agency/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /1989/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /agency/i }).first()).toBeVisible();
 });
 
 test("mocked WebMCP emergency tool can be registered", async ({ page }) => {
