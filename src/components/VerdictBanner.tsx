@@ -19,8 +19,8 @@ export function VerdictBanner({ verdict }: { verdict: RiskVerdict }) {
       <p className="text-xs uppercase tracking-wide text-[var(--muted)]">SafeMigrate</p>
       <h2 className="mt-1 text-2xl font-semibold">{t.verdicts[label]}</h2>
       <p className="mt-2 text-sm">
-        Score {verdict.score}
-        {verdict.critical_override ? " · critical override" : ""}
+        {t.scoreLabel} {verdict.score}
+        {verdict.critical_override ? ` · ${t.criticalOverride}` : ""}
       </p>
       {verdict.missing_key_data ? <p className="mt-2 text-sm">{t.couldNotVerifyHint}</p> : null}
     </section>

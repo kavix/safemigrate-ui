@@ -15,7 +15,7 @@ export function LanguageSwitcher() {
     <label className="flex items-center gap-2 text-sm">
       <span className="sr-only">{t.language}</span>
       <select
-        className="rounded-md border border-white/30 bg-transparent px-2 py-1"
+        className="min-h-11 rounded-full border border-white/40 bg-[var(--navy)] px-3 py-2 text-white"
         value={language}
         onChange={(event) => setLanguage(event.target.value as LanguageCode)}
       >

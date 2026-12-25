@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
@@ -33,10 +33,15 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMessages(loadChat());
   }, []);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, busy]);
 
   async function send(text: string) {
     const cleaned = redactSensitiveText(text).text.trim();
@@ -83,14 +88,18 @@ export default function ChatPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t.chatTitle}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">{t.chatTitle}</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">{t.chatHint}</p>
+        </div>
         <button
-          className="rounded-md border border-black/15 px-3 py-2 text-sm"
+          className="btn-secondary"
           type="button"
           onClick={() => {
             resetSessionId();
             setMessages([]);
+            setError(null);
           }}
         >
           {t.newSession}
@@ -100,18 +109,22 @@ export default function ChatPage() {
         {starters.map((starter) => (
           <button
             key={starter}
-            className="rounded-full border border-black/10 bg-white px-3 py-1 text-sm"
+            className="min-h-11 rounded-full border border-black/10 bg-white px-4 py-2 text-sm"
             type="button"
+            disabled={busy}
             onClick={() => void send(starter === t.call1989 ? "I need urgent help. Please show official contacts and SLBFE 1989." : starter)}
           >
             {starter}
           </button>
         ))}
-        <Link className="rounded-full border border-black/10 bg-white px-3 py-1 text-sm" href="/check/agency">
+        <Link className="inline-flex min-h-11 items-center rounded-full border border-black/10 bg-white px-4 py-2 text-sm" href="/check/agency">
           {t.startAgency}
         </Link>
       </div>
-      <div className="space-y-3 rounded-2xl border border-black/10 bg-[var(--card)] p-4">
+      <div className="panel min-h-56 space-y-3" aria-live="polite">
+        {messages.length === 0 && !busy ? (
+          <p className="text-sm text-[var(--muted)]">{t.chatEmpty}</p>
+        ) : null}
         {messages.map((message, index) => (
           <div
             key={`${message.role}-${index}`}
@@ -119,30 +132,34 @@ export default function ChatPage() {
               message.role === "user" ? "ml-auto bg-[var(--navy)] text-white" : "bg-white"
             }`}
           >
+            <p className="mb-1 text-xs font-semibold opacity-80">
+              {message.role === "user" ? t.youLabel : t.chatTitle}
+            </p>
             <p className="whitespace-pre-wrap">{renderPlainText(message.text)}</p>
             {message.role === "assistant" && looksUrgent(message.text) ? (
-              <a className="mt-2 inline-block font-semibold text-[var(--danger)]" href="tel:1989">
+              <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-[var(--danger)]" href="tel:1989">
                 {t.call1989}
               </a>
             ) : null}
           </div>
         ))}
-        {busy ? <StatusMessage tone="info">{t.loading}</StatusMessage> : null}
+        {busy ? <StatusMessage tone="info">{t.chatLoading}</StatusMessage> : null}
         {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
+        <div ref={endRef} />
       </div>
-      <form className="flex gap-2" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-2 sm:flex-row" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor="chat-input">
           {t.chatPlaceholder}
         </label>
         <input
           id="chat-input"
-          className="flex-1 rounded-md border border-black/15 p-3"
+          className="control mt-0 flex-1"
           placeholder={t.chatPlaceholder}
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />
-        <button className="rounded-md bg-[var(--teal)] px-4 py-2 text-white" disabled={busy} type="submit">
-          {t.submit}
+        <button className="btn-primary sm:min-w-28" disabled={busy || !input.trim()} type="submit" aria-busy={busy}>
+          {t.send}
         </button>
       </form>
     </div>

@@ -3,12 +3,24 @@
 import { FormEvent, useState } from "react";
 import { CheckResult } from "@/components/CheckResult";
 import { EmergencyHelp } from "@/components/EmergencyHelp";
+import { Field } from "@/components/Field";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
 import type { ContractExtractionResult, FullCheckResponse } from "@/lib/api/types";
 import { isEmergencyHelp } from "@/lib/api/types";
 import { containsSensitiveId } from "@/lib/privacy";
+
+const COUNTRIES = ["UAE", "Saudi Arabia", "Kuwait", "Qatar"];
+
+function ReviewRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border-b border-black/10 py-2 last:border-b-0">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{label}</dt>
+      <dd className="mt-1 whitespace-pre-wrap">{value}</dd>
+    </div>
+  );
+}
 
 export default function FullCheckPage() {
   const { language, t } = useLanguage();
@@ -29,7 +41,7 @@ export default function FullCheckPage() {
 
   function validate(): string | null {
     if (![messageText, agencyName, agencyPhone, jobTitle].some((value) => value.trim())) {
-      return t.needOneField;
+      return t.atLeastOne;
     }
     if ([messageText, agencyName, agencyPhone, employer].some(containsSensitiveId)) {
       return t.noPassport;
@@ -116,88 +128,149 @@ export default function FullCheckPage() {
     );
   }
 
+  const shown = (value: string) => value.trim() || t.notProvided;
+
   return (
     <form
-      className="space-y-4 rounded-2xl border border-black/10 bg-[var(--card)] p-5"
+      className="panel space-y-4"
       onSubmit={onSubmit}
       toolname="safemigrate_form_full_check"
       tooldescription="Run a full recruitment ad, agency, fee, and contract risk check"
     >
       <h1 className="text-2xl font-semibold">{t.fullTitle}</h1>
+      <p className="text-sm text-[var(--muted)]">{t.fullHint}</p>
       <p className="text-sm text-[var(--muted)]">{t.noPassport}</p>
+      <p className="text-sm text-[var(--muted)]">{t.atLeastOne}</p>
       {step === "form" ? (
         <>
-          <label className="block text-sm">
-            {t.messageText}
+          <Field label={t.messageText} hint={t.messageHint}>
             <textarea
-              className="mt-1 min-h-28 w-full rounded-md border border-black/15 p-2"
+              className="control min-h-32"
               name="message_text"
               toolparamdescription="Job advertisement or WhatsApp message text"
               value={messageText}
               onChange={(event) => setMessageText(event.target.value)}
             />
-          </label>
-          <label className="block text-sm">
-            {t.name}
-            <input className="mt-1 w-full rounded-md border border-black/15 p-2" name="agency_name" toolparamdescription="Recruitment agency name" value={agencyName} onChange={(event) => setAgencyName(event.target.value)} />
-          </label>
-          <label className="block text-sm">
-            {t.phone}
-            <input className="mt-1 w-full rounded-md border border-black/15 p-2" name="agency_phone" toolparamdescription="Recruitment agency phone" value={agencyPhone} onChange={(event) => setAgencyPhone(event.target.value)} />
-          </label>
-          <label className="block text-sm">
-            {t.country}
-            <input className="mt-1 w-full rounded-md border border-black/15 p-2" name="country" toolparamdescription="Destination country" value={country} onChange={(event) => setCountry(event.target.value)} />
-          </label>
-          <label className="block text-sm">
-            {t.jobTitle}
-            <input className="mt-1 w-full rounded-md border border-black/15 p-2" name="job_title" toolparamdescription="Job title or category" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} />
-          </label>
-          <label className="block text-sm">
-            {t.employer}
-            <input className="mt-1 w-full rounded-md border border-black/15 p-2" name="employer" toolparamdescription="Foreign employer name" value={employer} onChange={(event) => setEmployer(event.target.value)} />
-          </label>
-          <label className="block text-sm">
-            {t.feeOptional}
-            <input className="mt-1 w-full rounded-md border border-black/15 p-2" name="fee_lkr" toolparamdescription="Optional fee demanded in LKR" value={fee} onChange={(event) => setFee(event.target.value)} />
-          </label>
-          <fieldset className="rounded-lg border border-black/10 p-3">
-            <legend className="px-1 text-sm font-medium">{t.contractOptional}</legend>
-            <label className="mt-2 block text-sm">
-              {t.salary}
-              <input className="mt-1 w-full rounded-md border border-black/15 p-2" value={salary} onChange={(event) => setSalary(event.target.value)} />
-            </label>
-            <label className="mt-2 block text-sm">
-              {t.hours}
-              <input className="mt-1 w-full rounded-md border border-black/15 p-2" value={hours} onChange={(event) => setHours(event.target.value)} />
-            </label>
-            <label className="mt-2 flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={passportClause} onChange={(event) => setPassportClause(event.target.checked)} />
-              {t.passportClause}
-            </label>
+          </Field>
+          <Field label={t.name}>
+            <input
+              className="control"
+              name="agency_name"
+              autoComplete="organization"
+              toolparamdescription="Recruitment agency name"
+              value={agencyName}
+              onChange={(event) => setAgencyName(event.target.value)}
+            />
+          </Field>
+          <Field label={t.phone}>
+            <input
+              className="control"
+              name="agency_phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              toolparamdescription="Recruitment agency phone"
+              value={agencyPhone}
+              onChange={(event) => setAgencyPhone(event.target.value)}
+            />
+          </Field>
+          <Field label={t.country}>
+            <select
+              className="control"
+              name="country"
+              toolparamdescription="Destination country"
+              value={country}
+              onChange={(event) => setCountry(event.target.value)}
+            >
+              {COUNTRIES.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t.jobTitle}>
+            <input
+              className="control"
+              name="job_title"
+              toolparamdescription="Job title or category"
+              value={jobTitle}
+              onChange={(event) => setJobTitle(event.target.value)}
+            />
+          </Field>
+          <Field label={t.employer}>
+            <input
+              className="control"
+              name="employer"
+              toolparamdescription="Foreign employer name"
+              value={employer}
+              onChange={(event) => setEmployer(event.target.value)}
+            />
+          </Field>
+          <Field label={t.feeOptional}>
+            <input
+              className="control"
+              name="fee_lkr"
+              inputMode="decimal"
+              toolparamdescription="Optional fee demanded in LKR"
+              value={fee}
+              onChange={(event) => setFee(event.target.value)}
+            />
+          </Field>
+          <fieldset className="rounded-xl border border-black/10 p-4">
+            <legend className="px-1 text-sm font-semibold">{t.contractOptional}</legend>
+            <div className="mt-2 space-y-4">
+              <Field label={t.salary}>
+                <input
+                  className="control"
+                  inputMode="decimal"
+                  value={salary}
+                  onChange={(event) => setSalary(event.target.value)}
+                />
+              </Field>
+              <Field label={t.hours}>
+                <input
+                  className="control"
+                  inputMode="decimal"
+                  value={hours}
+                  onChange={(event) => setHours(event.target.value)}
+                />
+              </Field>
+              <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+                <input
+                  className="h-5 w-5"
+                  type="checkbox"
+                  checked={passportClause}
+                  onChange={(event) => setPassportClause(event.target.checked)}
+                />
+                {t.passportClause}
+              </label>
+            </div>
           </fieldset>
         </>
       ) : (
-        <div className="space-y-2 text-sm">
-          <p>{t.review}</p>
-          <p>{messageText || "—"}</p>
-          <p>
-            {agencyName} {agencyPhone}
-          </p>
-          <p>
-            {country} · {jobTitle} · {employer}
-          </p>
-          <p>{fee ? `${fee} LKR` : "—"}</p>
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--muted)]">{t.reviewHint}</p>
+          <dl className="rounded-xl border border-black/10 bg-white px-4">
+            <ReviewRow label={t.messageText} value={shown(messageText)} />
+            <ReviewRow label={t.name} value={shown(agencyName)} />
+            <ReviewRow label={t.phone} value={shown(agencyPhone)} />
+            <ReviewRow label={t.country} value={shown(country)} />
+            <ReviewRow label={t.jobTitle} value={shown(jobTitle)} />
+            <ReviewRow label={t.employer} value={shown(employer)} />
+            <ReviewRow label={t.feeOptional} value={fee.trim() ? `${fee} LKR` : t.notProvided} />
+            <ReviewRow label={t.salary} value={shown(salary)} />
+            <ReviewRow label={t.hours} value={shown(hours)} />
+            <ReviewRow label={t.passportClause} value={passportClause ? t.yes : t.no} />
+          </dl>
         </div>
       )}
       {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {step === "review" ? (
-          <button className="rounded-md border border-black/15 px-4 py-2" type="button" onClick={() => setStep("form")}>
+          <button className="btn-secondary" type="button" onClick={() => setStep("form")}>
             {t.back}
           </button>
         ) : null}
-        <button className="rounded-md bg-[var(--teal)] px-4 py-2 text-white" disabled={busy} type="submit">
+        <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
           {busy ? t.loading : step === "form" ? t.review : t.submit}
         </button>
       </div>

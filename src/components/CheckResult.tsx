@@ -27,20 +27,24 @@ export function CheckResult({
       {extra}
       <section>
         <h2 className="mb-3 text-lg font-semibold">{t.findings}</h2>
-        <div className="space-y-3">
-          {verdict.findings.map((finding, index) => (
-            <FindingCard key={`${finding.checker}-${index}`} finding={finding} />
-          ))}
-        </div>
+        {verdict.findings.length ? (
+          <div className="space-y-3">
+            {verdict.findings.map((finding, index) => (
+              <FindingCard key={`${finding.checker}-${index}`} finding={finding} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-[var(--muted)]">{t.noFindings}</p>
+        )}
       </section>
       {handoff ? (
-        <section className="rounded-xl border border-black/10 bg-[var(--card)] p-4">
+        <section className="panel">
           <h2 className="font-semibold">{t.nextSteps}</h2>
           <pre className="mt-2 whitespace-pre-wrap font-sans text-sm">{handoff.summary_text}</pre>
         </section>
       ) : null}
       <FeedbackForm checkId={checkId} />
-      <button className="rounded-md border border-black/15 px-4 py-2" onClick={onReset} type="button">
+      <button className="btn-secondary" onClick={onReset} type="button">
         {t.newCheck}
       </button>
     </div>

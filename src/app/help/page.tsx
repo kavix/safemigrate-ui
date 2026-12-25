@@ -2,11 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import { EmergencyHelp } from "@/components/EmergencyHelp";
+import { Field } from "@/components/Field";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
 import type { OfficialContact } from "@/lib/api/types";
 import { isEmergencyHelp } from "@/lib/api/types";
+
+const COUNTRIES = ["UAE", "Saudi Arabia", "Kuwait", "Qatar"];
 
 const FALLBACK_CONTACTS: OfficialContact[] = [
   {
@@ -49,17 +52,22 @@ export default function HelpPage() {
   return (
     <div className="space-y-4">
       <EmergencyHelp contacts={contacts} />
-      <form className="rounded-xl border border-black/10 bg-[var(--card)] p-4" onSubmit={onSubmit}>
-        <label className="block text-sm">
-          {t.country}
-          <input
-            className="mt-1 w-full rounded-md border border-black/15 p-2"
+      <form className="panel space-y-4" onSubmit={onSubmit}>
+        <h2 className="text-lg font-semibold">{t.findContacts}</h2>
+        <Field label={t.helpCountry} hint={t.helpCountryHint}>
+          <select
+            className="control"
+            name="country"
             value={country}
             onChange={(event) => setCountry(event.target.value)}
-          />
-        </label>
-        <button className="mt-3 rounded-md bg-[var(--navy)] px-4 py-2 text-white" disabled={busy} type="submit">
-          {busy ? t.loading : t.retry}
+          >
+            {COUNTRIES.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        </Field>
+        <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
+          {busy ? t.loading : t.findContacts}
         </button>
       </form>
       {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}

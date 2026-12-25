@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { CheckResult } from "@/components/CheckResult";
 import { Citation } from "@/components/Citation";
+import { Field } from "@/components/Field";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
@@ -62,7 +63,7 @@ export default function AgencyCheckPage() {
         verdict={result.verdict}
         onReset={() => setResult(null)}
         extra={
-          <section className="rounded-xl border border-black/10 bg-[var(--card)] p-4 text-sm">
+          <section className="panel text-sm">
             <p>
               <strong>{t.matchStatus}:</strong> {result.agency.match_status}
             </p>
@@ -102,45 +103,49 @@ export default function AgencyCheckPage() {
 
   return (
     <form
-      className="space-y-4 rounded-2xl border border-black/10 bg-[var(--card)] p-5"
+      className="panel space-y-4"
       onSubmit={onSubmit}
       toolname="safemigrate_form_check_agency"
       tooldescription="Verify a Sri Lankan foreign employment agency by name or phone against SLBFE records"
     >
       <h1 className="text-2xl font-semibold">{t.agencyTitle}</h1>
+      <p className="text-sm text-[var(--muted)]">{t.agencyHint}</p>
       <p className="text-sm text-[var(--muted)]">{t.noPassport}</p>
-      <label className="block text-sm">
-        {t.name}
+      <p className="text-sm text-[var(--muted)]">{t.atLeastOne}</p>
+      <Field label={t.name}>
         <input
-          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          className="control"
           name="name"
+          autoComplete="organization"
           toolparamdescription="Agency name as written on the advertisement or receipt"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-      </label>
-      <label className="block text-sm">
-        {t.phone}
+      </Field>
+      <Field label={t.phone}>
         <input
-          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          className="control"
           name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           toolparamdescription="Agency phone number, for example 0112345678"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
         />
-      </label>
-      <label className="block text-sm">
-        {t.address}
+      </Field>
+      <Field label={t.address}>
         <input
-          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          className="control"
           name="address"
+          autoComplete="street-address"
           toolparamdescription="Agency street address if known"
           value={address}
           onChange={(event) => setAddress(event.target.value)}
         />
-      </label>
+      </Field>
       {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
-      <button className="rounded-md bg-[var(--teal)] px-4 py-2 text-white" disabled={busy} type="submit">
+      <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
         {busy ? t.loading : t.submit}
       </button>
     </form>

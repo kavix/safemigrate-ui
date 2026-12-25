@@ -11,7 +11,7 @@ export function EmergencyHelp({ contacts }: { contacts: OfficialContact[] }) {
     <section className="rounded-2xl border-2 border-[var(--danger)] bg-red-50 p-5" aria-live="assertive">
       <h1 className="text-2xl font-semibold text-[var(--danger)]">{t.emergencyTitle}</h1>
       <p className="mt-2">{t.emergencyBody}</p>
-      <a className="mt-4 inline-flex rounded-full bg-[var(--danger)] px-4 py-2 font-semibold text-white" href="tel:1989">
+      <a className="btn-danger mt-4" href="tel:1989">
         {t.call1989}
       </a>
       <ul className="mt-4 space-y-3">

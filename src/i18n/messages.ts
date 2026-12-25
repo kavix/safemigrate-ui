@@ -80,6 +80,29 @@ type Messages = {
   passportClause: string;
   yes: string;
   no: string;
+  skipToContent: string;
+  howTitle: string;
+  howStep1: string;
+  howStep2: string;
+  howStep3: string;
+  agencyHint: string;
+  feeHint: string;
+  fullHint: string;
+  chatHint: string;
+  atLeastOne: string;
+  findContacts: string;
+  chatEmpty: string;
+  send: string;
+  scoreLabel: string;
+  criticalOverride: string;
+  helpCountryHint: string;
+  reviewHint: string;
+  notProvided: string;
+  messageHint: string;
+  youLabel: string;
+  chatLoading: string;
+  noFindings: string;
+  helpCountry: string;
   verdicts: Record<VerdictLabel, string>;
 };
 
@@ -164,6 +187,29 @@ export const messages: Record<LanguageCode, Messages> = {
     passportClause: "Contract lets the employer keep the passport",
     yes: "Yes",
     no: "No",
+    skipToContent: "Skip to main content",
+    howTitle: "How to use SafeMigrate",
+    howStep1: "Choose a check. Start with an agency name, a fee, or a job message.",
+    howStep2: "Enter only the details you have. Do not enter passport or NIC numbers.",
+    howStep3: "Read the verdict, findings, and sources. Call SLBFE 1989 for official help.",
+    agencyHint: "Check the agency name or phone against SLBFE records before you pay.",
+    feeHint: "See whether the fee you were asked to pay is above the published limit.",
+    fullHint: "Paste a job ad or WhatsApp message and review the combined result.",
+    chatHint: "Ask a question. Use the forms when you want a formal check.",
+    atLeastOne: "Fill in at least one field.",
+    findContacts: "Find official contacts",
+    chatEmpty: "Ask a question, or tap a starter prompt. Use the check forms for a formal result.",
+    send: "Send",
+    scoreLabel: "Score",
+    criticalOverride: "critical override",
+    helpCountryHint: "Choose the country you are in or travelling to.",
+    reviewHint: "Check these details before running the official check.",
+    notProvided: "Not provided",
+    messageHint: "Paste the advertisement or WhatsApp text. Leave out passport and NIC numbers.",
+    youLabel: "You",
+    chatLoading: "Waiting for a reply…",
+    noFindings: "No extra findings were returned for this check.",
+    helpCountry: "Country",
     verdicts: {
       "No red flags found": "No red flags found",
       "Check these points": "Check these points",
@@ -251,6 +297,29 @@ export const messages: Record<LanguageCode, Messages> = {
     passportClause: "ගිවිසුම සේවායෝජකයාට ගමන් බලපත්‍රය තබා ගැනීමට ඉඩ දේ",
     yes: "ඔව්",
     no: "නැත",
+    skipToContent: "ප්‍රධාන අන්තර්ගතයට යන්න",
+    howTitle: "SafeMigrate භාවිතා කරන ආකාරය",
+    howStep1: "පරීක්ෂාවක් තෝරන්න. ආයතන නම, ගාස්තුව හෝ රැකියා පණිවිඩයකින් අරඹන්න.",
+    howStep2: "ඔබ සතු විස්තර පමණක් ඇතුළත් කරන්න. ගමන් බලපත්‍ර හෝ ජා.හැ. අංක ඇතුළත් නොකරන්න.",
+    howStep3: "තීන්දුව, සොයාගැනීම් සහ මූලාශ්‍ර කියවන්න. නිල උදව් සඳහා SLBFE 1989 අමතන්න.",
+    agencyHint: "මුදල් ගෙවීමට පෙර ආයතන නම හෝ දුරකථනය SLBFE වාර්තා සමඟ පරීක්ෂා කරන්න.",
+    feeHint: "ඔබෙන් ඉල්ලූ ගාස්තුව ප්‍රකාශිත සීමාවට වඩා වැඩිදැයි බලන්න.",
+    fullHint: "රැකියා දැන්වීමක් හෝ WhatsApp පණිවිඩයක් අලවා ඒකාබද්ධ ප්‍රතිඵලය බලන්න.",
+    chatHint: "ප්‍රශ්නයක් අසන්න. නිල පරීක්ෂාවක් සඳහා පෝරම භාවිතා කරන්න.",
+    atLeastOne: "අවම වශයෙන් එක් ක්ෂේත්‍රයක් පුරවන්න.",
+    findContacts: "නිල සම්බන්ධතා සොයන්න",
+    chatEmpty: "ප්‍රශ්නයක් අසන්න, නැතහොත් ආරම්භක යෝජනාවක් තට්ටු කරන්න. නිල ප්‍රතිඵලය සඳහා පරීක්ෂා පෝරම භාවිතා කරන්න.",
+    send: "යවන්න",
+    scoreLabel: "ලකුණු",
+    criticalOverride: "තීරණාත්මක අභිබවා යාම",
+    helpCountryHint: "ඔබ සිටින හෝ යන රට තෝරන්න.",
+    reviewHint: "නිල පරීක්ෂාව ධාවනය කිරීමට පෙර මෙම විස්තර පරීක්ෂා කරන්න.",
+    notProvided: "සපයා නැත",
+    messageHint: "දැන්වීම හෝ WhatsApp පෙළ අලවන්න. ගමන් බලපත්‍ර සහ ජා.හැ. අංක ඉවත් කරන්න.",
+    youLabel: "ඔබ",
+    chatLoading: "පිළිතුරක් එන තෙක් රැඳී සිටින්න…",
+    noFindings: "මෙම පරීක්ෂාව සඳහා අමතර සොයාගැනීම් ලැබුණේ නැත.",
+    helpCountry: "රට",
     verdicts: {
       "No red flags found": "රතු කොඩි හමු නොවීය",
       "Check these points": "මෙම කරුණු පරීක්ෂා කරන්න",
@@ -338,6 +407,29 @@ export const messages: Record<LanguageCode, Messages> = {
     passportClause: "ஒப்பந்தம் முதலாளி கடவுச்சீட்டை வைத்திருக்க அனுமதிக்கிறது",
     yes: "ஆம்",
     no: "இல்லை",
+    skipToContent: "முதன்மை உள்ளடக்கத்திற்குச் செல்லவும்",
+    howTitle: "SafeMigrate ஐ எப்படிப் பயன்படுத்துவது",
+    howStep1: "ஒரு சரிபார்ப்பைத் தேர்ந்தெடுக்கவும். முகவர் பெயர், கட்டணம் அல்லது வேலைச் செய்தியுடன் தொடங்கவும்.",
+    howStep2: "உங்களிடம் உள்ள விவரங்களை மட்டும் உள்ளிடவும். கடவுச்சீட்டு அல்லது தே.அ. எண்களை உள்ளிட வேண்டாம்.",
+    howStep3: "தீர்ப்பு, கண்டுபிடிப்புகள் மற்றும் மூலங்களைப் படிக்கவும். அதிகாரப்பூர்வ உதவிக்கு SLBFE 1989 ஐ அழைக்கவும்.",
+    agencyHint: "பணம் செலுத்தும் முன் முகவர் பெயர் அல்லது தொலைபேசியை SLBFE பதிவுகளுடன் சரிபார்க்கவும்.",
+    feeHint: "உங்களிடம் கேட்கப்பட்ட கட்டணம் வெளியிடப்பட்ட வரம்பை விட அதிகமா எனப் பார்க்கவும்.",
+    fullHint: "வேலை விளம்பரம் அல்லது WhatsApp செய்தியை ஒட்டி ஒருங்கிணைந்த முடிவைப் பார்க்கவும்.",
+    chatHint: "ஒரு கேள்வியைக் கேளுங்கள். முறையான சரிபார்ப்புக்கு படிவங்களைப் பயன்படுத்தவும்.",
+    atLeastOne: "குறைந்தது ஒரு புலத்தை நிரப்பவும்.",
+    findContacts: "அதிகாரப்பூர்வ தொடர்புகளைக் கண்டறியவும்",
+    chatEmpty: "ஒரு கேள்வியைக் கேளுங்கள் அல்லது தொடக்கக் குறிப்பைத் தட்டவும். முறையான முடிவுக்கு சரிபார்ப்பு படிவங்களைப் பயன்படுத்தவும்.",
+    send: "அனுப்பு",
+    scoreLabel: "மதிப்பெண்",
+    criticalOverride: "முக்கிய மேலெழுதல்",
+    helpCountryHint: "நீங்கள் இருக்கும் அல்லது செல்லும் நாட்டைத் தேர்ந்தெடுக்கவும்.",
+    reviewHint: "அதிகாரப்பூர்வ சரிபார்ப்பை இயக்கும் முன் இந்த விவரங்களைச் சரிபார்க்கவும்.",
+    notProvided: "வழங்கப்படவில்லை",
+    messageHint: "விளம்பரம் அல்லது WhatsApp உரையை ஒட்டவும். கடவுச்சீட்டு மற்றும் தே.அ. எண்களை விடவும்.",
+    youLabel: "நீங்கள்",
+    chatLoading: "பதிலுக்காக காத்திருக்கிறது…",
+    noFindings: "இந்தச் சரிபார்ப்புக்கு கூடுதல் கண்டுபிடிப்புகள் வரவில்லை.",
+    helpCountry: "நாடு",
     verdicts: {
       "No red flags found": "சிவப்பு எச்சரிக்கைகள் இல்லை",
       "Check these points": "இந்த புள்ளிகளைச் சரிபார்க்கவும்",
