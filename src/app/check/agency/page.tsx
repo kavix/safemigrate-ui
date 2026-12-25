@@ -1,0 +1,148 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { CheckResult } from "@/components/CheckResult";
+import { Citation } from "@/components/Citation";
+import { errorText, StatusMessage } from "@/components/StatusMessage";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { api } from "@/lib/api/client";
+import type { AgencyCheckResponse } from "@/lib/api/types";
+import { containsSensitiveId } from "@/lib/privacy";
+
+export default function AgencyCheckPage() {
+  const { language, t } = useLanguage();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [result, setResult] = useState<AgencyCheckResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function runCheck() {
+    if (![name, phone, address].some((value) => value.trim())) {
+      setError(t.needOneField);
+      return;
+    }
+    if ([name, phone, address].some(containsSensitiveId)) {
+      setError(t.noPassport);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const payload = await api.checkAgency({
+        name: name.trim() || undefined,
+        phone: phone.trim() || undefined,
+        address: address.trim() || undefined,
+        channel: "web",
+        language,
+      });
+      setResult(payload);
+    } catch (err) {
+      setError(errorText(err, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const native = event.nativeEvent as SubmitEvent & {
+      agentInvoked?: boolean;
+      respondWith?: (value: Promise<unknown>) => void;
+    };
+    const promise = runCheck();
+    if (native.agentInvoked && native.respondWith) native.respondWith(promise);
+  }
+
+  if (result) {
+    return (
+      <CheckResult
+        checkId={result.check_id}
+        verdict={result.verdict}
+        onReset={() => setResult(null)}
+        extra={
+          <section className="rounded-xl border border-black/10 bg-[var(--card)] p-4 text-sm">
+            <p>
+              <strong>{t.matchStatus}:</strong> {result.agency.match_status}
+            </p>
+            {result.agency.match_status === "not_found" ? <p className="mt-2">{t.notFound}</p> : null}
+            {result.agency.match_status === "clone_suspected" || result.agency.phone_mismatch ? (
+              <p className="mt-2 text-[var(--danger)]">{t.cloneWarning}</p>
+            ) : null}
+            {result.agency.official_name ? (
+              <p className="mt-2">
+                <strong>{t.officialName}:</strong> {result.agency.official_name}
+              </p>
+            ) : null}
+            {result.agency.status ? (
+              <p>
+                <strong>{t.licenseStatus}:</strong> {result.agency.status}
+              </p>
+            ) : null}
+            {result.agency.official_phones.length ? (
+              <p>
+                <strong>{t.officialPhones}:</strong> {result.agency.official_phones.join(", ")}
+              </p>
+            ) : null}
+            {result.agency.last_updated ? (
+              <p>
+                <strong>{t.lastUpdated}:</strong> {result.agency.last_updated}
+              </p>
+            ) : null}
+            {result.agency.owner_overlap_warning ? <p className="mt-2">{result.agency.owner_overlap_warning}</p> : null}
+            <div className="mt-2">
+              <Citation url={result.agency.source_url} label={t.source} />
+            </div>
+          </section>
+        }
+      />
+    );
+  }
+
+  return (
+    <form
+      className="space-y-4 rounded-2xl border border-black/10 bg-[var(--card)] p-5"
+      onSubmit={onSubmit}
+      toolname="safemigrate_form_check_agency"
+      tooldescription="Verify a Sri Lankan foreign employment agency by name or phone against SLBFE records"
+    >
+      <h1 className="text-2xl font-semibold">{t.agencyTitle}</h1>
+      <p className="text-sm text-[var(--muted)]">{t.noPassport}</p>
+      <label className="block text-sm">
+        {t.name}
+        <input
+          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          name="name"
+          toolparamdescription="Agency name as written on the advertisement or receipt"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label className="block text-sm">
+        {t.phone}
+        <input
+          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          name="phone"
+          toolparamdescription="Agency phone number, for example 0112345678"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+        />
+      </label>
+      <label className="block text-sm">
+        {t.address}
+        <input
+          className="mt-1 w-full rounded-md border border-black/15 p-2"
+          name="address"
+          toolparamdescription="Agency street address if known"
+          value={address}
+          onChange={(event) => setAddress(event.target.value)}
+        />
+      </label>
+      {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
+      <button className="rounded-md bg-[var(--teal)] px-4 py-2 text-white" disabled={busy} type="submit">
+        {busy ? t.loading : t.submit}
+      </button>
+    </form>
+  );
+}

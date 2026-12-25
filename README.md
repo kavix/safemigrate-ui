@@ -1,0 +1,51 @@
+# SafeMigrate UI
+
+Worker-facing web app for the SafeMigrate Sri Lanka migrant worker recruitment checker.
+
+The backend lives in [`kavix/safemigrate`](https://github.com/kavix/safemigrate). This UI never invents a verdict and never describes a job or agency as safe.
+
+## Features
+
+- Trilingual landing page (`si` / `ta` / `en`) with SLBFE `1989`
+- Agency, fee, and full recruitment checks
+- Urgent help mode with official contacts
+- Assistant chat through `POST /agent/chat`
+- WebMCP tools for browser agents, with a non-WebMCP fallback
+- No passport/NIC collection and no document uploads
+
+## Local setup
+
+1. Start the backend:
+
+```bash
+cd /Users/kavix/Desktop/carrer-agent
+uv run uvicorn carrer_agent.api.app:app --host 0.0.0.0 --port 8000
+```
+
+2. Start the UI:
+
+```bash
+cd /Users/kavix/Desktop/safemigrate-ui
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Deterministic checks work without an LLM key. Chat needs a backend model key such as `GOOGLE_API_KEY`.
+
+## Scripts
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+## Safety rules
+
+- Use only: No red flags found; Check these points; High risk, do not pay or sign; Could not verify.
+- Keep SLBFE `1989` visible.
+- Preserve findings, source URLs, dates, and warnings.
+- Render assistant and user text as text, not HTML.

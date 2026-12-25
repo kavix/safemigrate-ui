@@ -1,0 +1,6 @@
+{
+  "framework": "nextjs",
+  "env": {
+    "SAFEMIGRATE_BACKEND_URL": "https://caring-consideration-production-16f7c195.up.railway.app"
+  }
+}

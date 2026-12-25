@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #0b1f33;
+  --teal: #0f6e6b;
+  --amber: #b86a12;
+  --sand: #f6f3ec;
+  --card: #fffdf8;
+  --ink: #1b2430;
+  --muted: #5b6570;
+  --danger: #9b2335;
+  --ok: #1f6b4a;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--sand);
+  color: var(--ink);
+}
+
+body {
+  font-family: "Noto Sans", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #0f6e6b;
+  outline-offset: 2px;
+}

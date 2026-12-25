@@ -1,0 +1,10 @@
+name: Bug report
+description: Report a SafeMigrate UI defect
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+    validations:
+      required: true

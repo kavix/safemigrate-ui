@@ -1,18 +1,42 @@
-# SafeMigrate UI Implementation Plan
+# SafeMigrate End-to-End Implementation Plan
 
-This plan covers the mobile-first web UI for the SafeMigrate backend in
-`/Users/kavix/Desktop/carrer-agent` (the local checkout is named `carrer-agent`).
-The UI must help a worker check an agency, vacancy fee, job/contract details,
-or ask a follow-up question without collecting unnecessary personal data.
+This plan ships a worker-facing SafeMigrate product: the FastAPI backend in
+`/Users/kavix/Desktop/carrer-agent` (`kavix/safemigrate`) plus this web UI
+(`kavix/safemigrate-ui`). The Flutter scaffold in `safemigrate-app` stays a
+secondary client. Deterministic checks, scoring, citations, and privacy rules
+remain on the backend.
+
+## Current state
+
+| Surface | Status |
+| --- | --- |
+| Backend checkers, FastAPI, ADK chat, Telegram, A2A | Implemented |
+| CORS for browser clients ([backend #69](https://github.com/kavix/safemigrate/issues/69)) | Merged, then missing from current `main` — restore |
+| Typed response models + OpenAPI ([backend #68](https://github.com/kavix/safemigrate/issues/68)) | Open — required for the UI client |
+| `/agent/chat` session reuse | Broken: a new in-memory session store is created per request |
+| Web UI issues [#1–#14](https://github.com/kavix/safemigrate-ui/issues) | Open — repository has plan/docs only |
+| Photo/document upload ([backend #50](https://github.com/kavix/safemigrate/issues/50)) | Open — UI must not upload files yet |
+| Live SLBFE auto-refresh ([backend #52](https://github.com/kavix/safemigrate/issues/52)) | Open — UI shows `last_updated` and stale-data warnings |
+
+## Product guardrails
+
+- Languages: Sinhala (`si`), Tamil (`ta`), English (`en`). Persist the choice.
+- Never display or invent the word “safe” as a verdict.
+- Render only: “No red flags found”, “Check these points”,
+  “High risk, do not pay or sign”, and “Could not verify”.
+- Keep SLBFE `1989` visible. Preserve findings, `source_url`, dates,
+  limitations, and warnings.
+- Do not collect passport numbers, NIC numbers, full names, or raw contacts.
+- Render assistant replies and user-supplied ads/contracts as text.
+- Do not add browser uploads until the backend upload contract is explicit.
 
 ## Issue traceability
 
-The implementation is organized around the existing GitHub issues. Keep one
-issue per independently reviewable slice and update the issue checklists as
-each phase lands.
-
-| UI slice | GitHub issue | Planned phase |
+| Slice | Issue | Phase |
 | --- | --- | --- |
+| Restore CORS | [Backend #69](https://github.com/kavix/safemigrate/issues/69) | 0 |
+| Typed responses + OpenAPI | [Backend #68](https://github.com/kavix/safemigrate/issues/68) | 0 |
+| Persist ADK chat sessions | UI [#4](https://github.com/kavix/safemigrate-ui/issues/4) dependency | 0 |
 | App scaffold and typed API client | [UI #1](https://github.com/kavix/safemigrate-ui/issues/1) | 1 |
 | Trilingual landing page and safety banner | [UI #2](https://github.com/kavix/safemigrate-ui/issues/2) | 1 |
 | Agency, fee, full-check, and verdict UI | [UI #3](https://github.com/kavix/safemigrate-ui/issues/3) | 2–3 |
@@ -28,144 +52,113 @@ each phase lands.
 | CI workflow | [UI #13](https://github.com/kavix/safemigrate-ui/issues/13) | 6 |
 | WebMCP contributor and browser testing docs | [UI #14](https://github.com/kavix/safemigrate-ui/issues/14) | 6 |
 
-## Product guardrails
+## Phase 0 — Backend contracts the UI needs
 
-- Use Sinhala, Tamil, and English; default to English only when no preference
-  is available. Keep language selection available from every screen.
-- Never label a result “safe.” Render only the backend verdicts: “No red
-  flags found”, “Check these points”, “High risk, do not pay or sign”, and
-  “Could not verify”.
-- Show every finding’s source URL and the backend’s guidance. Keep the SLBFE
-  hotline `1989` prominent for urgent help and official verification.
-- Do not request passport numbers, NIC numbers, full names, or raw contact
-  details. Do not persist uploaded document images or expose sensitive values
-  in URLs, analytics, logs, or error messages.
-- Treat all returned assistant text and user-supplied ad/contract text as
-  untrusted content: render text safely, never inject HTML, and do not present
-  model prose as a deterministic result.
+1. Restore `CORSMiddleware` with `SAFEMIGRATE_CORS_ORIGINS`. Development
+   defaults to `http://localhost:3000` and `http://127.0.0.1:3000`. Production
+   fails closed. Wildcards are rejected.
+2. Add Pydantic response models and `response_model=` on `/health`,
+   `/agencies/{agency_id}`, `/check/agency`, `/check/fee`, `/check/full`,
+   `/feedback`, and `/agent/chat`. Export `docs/openapi.json`.
+3. Reuse one ADK session service so a returned `session_id` continues the
+   conversation. If the session is missing, create it with the supplied ID.
+4. Keep `/admin/*` off the public UI and WebMCP surface.
 
-## Implementation phases
+Acceptance: browser preflight from the UI origin succeeds; OpenAPI lists typed
+responses; a second `/agent/chat` call with the same `session_id` does not
+raise `AlreadyExistsError`.
 
-### 1. Foundation and API client
+## Phase 1 — Foundation, landing, and API client
 
-- Create the app shell, route structure, responsive layout, design tokens,
-  loading/error/empty states, and language state.
-- Add a typed API client with a single configurable backend base URL.
-- Implement request IDs/timeouts, cancellation for abandoned requests, safe
-  error mapping, and development-only request logging with payload redaction.
-- Define client types matching `AgencyCheckRequest`, `FeeCheckRequest`,
-  `FullCheckRequest`, `AgentChatRequest`, and `FeedbackRequest`.
-- Add unit tests for API serialization, non-2xx responses, rate-limit errors,
-  offline mode, and redaction.
+- Next.js + TypeScript + Tailwind app with routes for landing, agency, fee,
+  full check, chat, and urgent help.
+- Typed client using `NEXT_PUBLIC_SAFEMIGRATE_API_URL`.
+- Timeouts, cancellation, 404/429/503 mapping, and development-only redacted
+  logging.
+- Trilingual landing page, language switcher, SLBFE `1989` banner, disclaimer,
+  privacy section, and four primary entry points.
 
 Acceptance: the app starts with no backend credentials in source, works on a
-small viewport, and shows an actionable retry state for network failures.
+small viewport, and shows a retry state for network failures.
 
-### 2. Agency verification
+## Phase 2–3 — Deterministic verification
 
-- Build a short form for agency name, phone, and address, with all fields
-  optional at the UI level but requiring at least one meaningful input before
-  submission.
-- Send `POST /check/agency` with `channel: "web"` and the selected language.
-- Display match status, license status, official name/contact comparison,
-  clone/owner-overlap warnings, last-updated metadata, findings, verdict,
-  source links, and next steps.
-- Clearly distinguish “not found” from “could not verify”; do not imply that a
-  fuzzy match is an official match.
+- Agency form: name, phone, address; at least one field required.
+- Fee form: country, job category, amount in LKR.
+- Full check: ad/WhatsApp text, agency, country, job, employer, optional fee,
+  optional structured contract fields. Review step with a no-passport/NIC
+  reminder. No image upload.
+- Shared verdict banner, finding cards, citations, limitations, handoff, and
+  feedback.
+- `mode: "emergency_help"` short-circuits to official contacts.
 
-Acceptance: a worker can complete the flow with one field, understands what
-was checked, and can start a new check without stale results being reused.
+Acceptance: all four verdicts render from backend payloads; clone warnings and
+“not found” vs “could not verify” stay distinct.
 
-### 3. Fee and full verification
+## Phase 4 — Assistant
 
-- Add a fee-check form for destination country, job category, and amount in
-  LKR; validate numeric ranges and preserve the entered amount locally only
-  for the active session.
-- Send `POST /check/fee` and display maximum fee, difference, effective date,
-  outdated-data warning, verdict, findings, and citations.
-- Add a guided full-check form for message/ad text, agency details, country,
-  job title, employer, and optional fee. Keep contract extraction as a
-  backend-compatible extension point; do not upload images until the API
-  exposes an explicit multipart/image contract.
-- Provide a review step before submitting, with a clear “no passport/NIC
-  numbers” reminder.
+- Chat against `POST /agent/chat` with `user_id: "web-user"` and a per-browser
+  session ID stored in `sessionStorage`.
+- Starter prompts and handoff to deterministic forms.
+- 429 cooldown, retry, and emergency treatment when a reply mentions danger or
+  `1989`.
+- Replies rendered as plain text with safe `https` links only.
 
-Acceptance: invalid input is caught before submission; partial data results in
-“Could not verify” where appropriate; the UI never invents missing fields.
+Acceptance: refresh/new-session behaviour is explicit; urgent help is visible
+without extra intake.
 
-### 4. Conversational assistant
+## Phase 5 — WebMCP
 
-- Add a chat screen backed by `POST /agent/chat`.
-- Generate and retain a per-browser session ID; use a non-identifying user ID
-  such as `web-user` unless the backend contract changes.
-- Render assistant replies as plain text with safe link handling. Show a
-  visible emergency/help treatment when the reply references danger, a held
-  passport, abuse, trafficking, or SLBFE `1989`.
-- Add starter prompts for agency, fee, vacancy, and contract questions, plus a
-  clear handoff from chat to deterministic check forms.
-- Preserve conversation only in memory/session storage, never in a server
-  analytics payload or URL.
+- Feature-detect `navigator.modelContext` and fail soft when it is absent.
+- Register read-only verification and emergency tools, plus chat and feedback.
+- Feedback requires `requestUserInteraction`. Admin tools are never registered.
+- Redact NIC/passport patterns before tool calls.
+- Annotate forms with `toolname`, `tooldescription`, and
+  `toolparamdescription`. Handle `SubmitEvent.agentInvoked` + `respondWith`.
+- Tool results update the visible UI.
 
-Acceptance: refresh/new-session behavior is explicit, rate-limit errors are
-understandable, and urgent help is visible without requiring more intake.
+Acceptance: browsers without WebMCP keep working; tool calls cannot skip the
+four verdict labels or the `1989` hotline.
 
-### 5. Results, feedback, and trust UX
+## Phase 6 — Hardening and release
 
-- Build reusable verdict banner, finding card, source citation, confidence/
-  missing-data notice, and next-step components.
-- Add `POST /feedback` from each completed deterministic check, using only the
-  returned `check_id`; make comments optional and warn users not to include
-  personal identifiers.
-- Provide print/share-safe output that excludes hidden metadata and sensitive
-  form values. Prefer copying a privacy-safe summary over sharing a URL.
-- Add accessible focus management, keyboard navigation, semantic headings,
-  screen-reader labels, sufficient contrast, and localized error messages.
+- Unit tests for the API client, i18n, verdict rendering, PII redaction, and
+  WebMCP schemas.
+- Playwright coverage for a check flow and mocked WebMCP emergency mode.
+- GitHub Actions: install, lint, typecheck, unit tests, production build.
+- README, CONTRIBUTING, SECURITY, LICENSE, WebMCP docs, and local backend
+  setup.
 
-Acceptance: every result has a clear verdict, evidence, source, limitation,
-and next action; feedback submission is non-blocking and retryable.
+## Out of scope for this ship
 
-### 6. Hardening and release
+- ThunderID / OAuth agent identity ([backend #75–#78](https://github.com/kavix/safemigrate/issues/75))
+- Production WhatsApp Cloud API routing ([backend #51](https://github.com/kavix/safemigrate/issues/51))
+- Telegram photo/document upload ([backend #50](https://github.com/kavix/safemigrate/issues/50))
+- Scheduled full SLBFE refresh ([backend #52](https://github.com/kavix/safemigrate/issues/52))
+- Flutter feature work beyond the existing scaffold
 
-- Add component, API-client, and end-to-end tests for all four verdicts,
-  missing data, clone-agency warnings, outdated fee data, emergency replies,
-  backend timeouts, and rate limiting.
-- Run accessibility checks at mobile and desktop breakpoints and test Sinhala,
-  Tamil, and English rendering with long strings.
-- Verify no secrets are bundled, no PII is logged, uploads are absent unless
-  explicitly supported, and external links use safe `https` navigation.
-- Document local setup, backend URL configuration, test commands, deployment
-  variables, and the API compatibility assumptions above.
+## Local run
 
-## Backend integration checklist
+```bash
+# backend
+cd /Users/kavix/Desktop/carrer-agent
+uv run uvicorn carrer_agent.api.app:app --host 0.0.0.0 --port 8000
 
-Backend dependencies that should be coordinated with the UI work:
+# ui
+cd /Users/kavix/Desktop/safemigrate-ui
+cp .env.example .env.local
+npm install
+npm run dev
+```
 
-- [Backend #68](https://github.com/kavix/safemigrate/issues/68) — typed
-  response models and exported OpenAPI schema; use this to replace any
-  temporary client response types.
-- [Backend #69](https://github.com/kavix/safemigrate/issues/69) — configurable
-  CORS for the UI and browser clients; required for deployed browser calls.
-- [Backend #52](https://github.com/kavix/safemigrate/issues/52) — live SLBFE
-  data refresh; show `last_updated` and stale-data warnings in results.
-- [Backend #50](https://github.com/kavix/safemigrate/issues/50) — photo/document
-  upload support; do not implement browser uploads until its request contract
-  and privacy behavior are finalized.
-
-- `POST /check/agency` — agency lookup and license-related result.
-- `POST /check/fee` — fee-limit result.
-- `POST /check/full` — combined message/agency/vacancy/fee/contract result.
-- `POST /agent/chat` — ADK coordinator conversation; rate-limited by client IP.
-- `POST /feedback` — anonymous helpfulness feedback linked to `check_id`.
-- `GET /agencies/{agency_id}` — use only when the product explicitly needs an
-  official agency detail view; avoid exposing more data than the result needs.
+Open `http://localhost:3000`. Deterministic checks work without an LLM key.
+Chat needs `GOOGLE_API_KEY` (or a configured fallback) on the backend.
 
 ## Definition of done
 
-- Every planned UI issue is linked in the traceability table and has a reviewable
-  PR against the UI repository’s main branch.
-- All supported flows have loading, success, empty, validation, offline,
-  timeout, rate-limit, and server-error states.
-- Verdict wording, source citations, SLBFE `1989`, and privacy constraints are
-  preserved in all supported languages.
-- Automated tests and an accessibility pass are green, and the production
-  build contains no API keys or personally identifying telemetry.
+- Worker can complete agency, fee, full-check, urgent-help, feedback, and chat
+  flows against the local backend.
+- Verdict wording, citations, SLBFE `1989`, and privacy constraints hold in
+  `si`, `ta`, and `en`.
+- CORS, typed OpenAPI, and chat session reuse are in the backend.
+- Tests and production build pass. No API keys or PII are bundled or logged.

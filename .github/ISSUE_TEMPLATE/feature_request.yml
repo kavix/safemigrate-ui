@@ -1,0 +1,10 @@
+name: Feature request
+description: Suggest a SafeMigrate UI improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What worker problem does this solve?
+    validations:
+      required: true

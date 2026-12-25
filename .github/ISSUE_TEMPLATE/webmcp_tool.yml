@@ -1,0 +1,16 @@
+name: WebMCP tool
+description: Propose a new SafeMigrate WebMCP tool
+labels: [web-mcp]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety, PII, and confirmation behaviour
+    validations:
+      required: true
