@@ -33,13 +33,27 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Deterministic checks work without an LLM key. Chat needs a backend model key such as `GOOGLE_API_KEY`.
 
+## GitHub Pages
+
+The static site is published at [https://kavix.github.io/safemigrate-ui/](https://kavix.github.io/safemigrate-ui/).
+
+GitHub Pages cannot run the Next.js `/backend` rewrite, so the Pages build calls the Railway API directly:
+
+```bash
+npm run build:pages
+```
+
+That build sets `GITHUB_PAGES=true` and `NEXT_PUBLIC_SAFEMIGRATE_API_URL` to the production backend. The Railway service must allow the browser origin `https://kavix.github.io` through `SAFEMIGRATE_CORS_ORIGINS`.
+
 ## Scripts
+
 
 ```bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run build:pages
 npm run test:e2e
 ```
 

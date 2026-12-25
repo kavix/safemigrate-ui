@@ -6,17 +6,28 @@ const backendUrl = (
   "http://127.0.0.1:8000"
 ).replace(/\/$/, "");
 
+const githubPages = process.env.GITHUB_PAGES === "true";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  async rewrites() {
-    return [
-      {
-        source: "/backend/:path*",
-        destination: `${backendUrl}/:path*`,
-      },
-    ];
-  },
+  ...(githubPages
+    ? {
+        output: "export",
+        basePath: "/safemigrate-ui",
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        async rewrites() {
+          return [
+            {
+              source: "/backend/:path*",
+              destination: `${backendUrl}/:path*`,
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

@@ -15,11 +15,15 @@ import type {
 } from "./types";
 
 const DEFAULT_TIMEOUT_MS = 20000;
+const PRODUCTION_API_URL = "https://caring-consideration-production-16f7c195.up.railway.app";
 
 export function getApiBaseUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SAFEMIGRATE_API_URL;
   if (raw) return raw.replace(/\/$/, "");
-  if (typeof window !== "undefined") return "/backend";
+  if (typeof window !== "undefined") {
+    if (window.location.hostname.endsWith(".github.io")) return PRODUCTION_API_URL;
+    return "/backend";
+  }
   return (process.env.SAFEMIGRATE_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 }
 
