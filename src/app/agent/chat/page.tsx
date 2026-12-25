@@ -1,0 +1,150 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
+import { errorText, StatusMessage } from "@/components/StatusMessage";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { api } from "@/lib/api/client";
+import { getOrCreateSessionId, loadChat, resetSessionId, saveChat } from "@/lib/session";
+import { containsSensitiveId, redactSensitiveText } from "@/lib/privacy";
+
+type ChatItem = { role: "user" | "assistant"; text: string };
+
+function looksUrgent(text: string): boolean {
+  return /1989|passport|danger|traffick|abuse|held/i.test(text);
+}
+
+function renderPlainText(text: string) {
+  const parts = text.split(/(https:\/\/[^\s]+)/g);
+  return parts.map((part, index) =>
+    part.startsWith("https://") ? (
+      <a key={index} className="underline" href={part} rel="noreferrer" target="_blank">
+        {part}
+      </a>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
+
+export default function ChatPage() {
+  const { t } = useLanguage();
+  const [messages, setMessages] = useState<ChatItem[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMessages(loadChat());
+  }, []);
+
+  async function send(text: string) {
+    const cleaned = redactSensitiveText(text).text.trim();
+    if (!cleaned || busy) return;
+    if (containsSensitiveId(text)) {
+      setError(t.noPassport);
+      return;
+    }
+    const next = [...messages, { role: "user" as const, text: cleaned }];
+    setMessages(next);
+    saveChat(next);
+    setInput("");
+    setBusy(true);
+    setError(null);
+    try {
+      const reply = await api.chat({
+        message: cleaned,
+        session_id: getOrCreateSessionId(),
+        user_id: "web-user",
+      });
+      window.sessionStorage.setItem("safemigrate.session_id", reply.session_id);
+      const withReply = [...next, { role: "assistant" as const, text: reply.reply }];
+      setMessages(withReply);
+      saveChat(withReply);
+    } catch (err) {
+      setError(errorText(err, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    void send(input);
+  }
+
+  const starters = [
+    t.starterAgency,
+    t.starterFee,
+    t.starterVacancy,
+    t.starterContract,
+    t.call1989,
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{t.chatTitle}</h1>
+        <button
+          className="rounded-md border border-black/15 px-3 py-2 text-sm"
+          type="button"
+          onClick={() => {
+            resetSessionId();
+            setMessages([]);
+          }}
+        >
+          {t.newSession}
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {starters.map((starter) => (
+          <button
+            key={starter}
+            className="rounded-full border border-black/10 bg-white px-3 py-1 text-sm"
+            type="button"
+            onClick={() => void send(starter === t.call1989 ? "I need urgent help. Please show official contacts and SLBFE 1989." : starter)}
+          >
+            {starter}
+          </button>
+        ))}
+        <Link className="rounded-full border border-black/10 bg-white px-3 py-1 text-sm" href="/check/agency">
+          {t.startAgency}
+        </Link>
+      </div>
+      <div className="space-y-3 rounded-2xl border border-black/10 bg-[var(--card)] p-4">
+        {messages.map((message, index) => (
+          <div
+            key={`${message.role}-${index}`}
+            className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm ${
+              message.role === "user" ? "ml-auto bg-[var(--navy)] text-white" : "bg-white"
+            }`}
+          >
+            <p className="whitespace-pre-wrap">{renderPlainText(message.text)}</p>
+            {message.role === "assistant" && looksUrgent(message.text) ? (
+              <a className="mt-2 inline-block font-semibold text-[var(--danger)]" href="tel:1989">
+                {t.call1989}
+              </a>
+            ) : null}
+          </div>
+        ))}
+        {busy ? <StatusMessage tone="info">{t.loading}</StatusMessage> : null}
+        {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
+      </div>
+      <form className="flex gap-2" onSubmit={onSubmit}>
+        <label className="sr-only" htmlFor="chat-input">
+          {t.chatPlaceholder}
+        </label>
+        <input
+          id="chat-input"
+          className="flex-1 rounded-md border border-black/15 p-3"
+          placeholder={t.chatPlaceholder}
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+        />
+        <button className="rounded-md bg-[var(--teal)] px-4 py-2 text-white" disabled={busy} type="submit">
+          {t.submit}
+        </button>
+      </form>
+    </div>
+  );
+}

@@ -1,0 +1,212 @@
+export type LanguageCode = "si" | "ta" | "en";
+export type SeverityLevel = "info" | "warning" | "high" | "critical";
+export type AgencyStatus = "active" | "expired" | "suspended" | "cancelled";
+export type VerdictLabel =
+  | "No red flags found"
+  | "Check these points"
+  | "High risk, do not pay or sign"
+  | "Could not verify";
+
+export const VERDICT_LABELS: readonly VerdictLabel[] = [
+  "No red flags found",
+  "Check these points",
+  "High risk, do not pay or sign",
+  "Could not verify",
+];
+
+export interface Finding {
+  checker: string;
+  label: string;
+  severity: SeverityLevel;
+  points: number;
+  evidence_text: string;
+  source_url: string;
+  source_date?: string | null;
+}
+
+export interface RiskVerdict {
+  verdict: VerdictLabel;
+  score: number;
+  critical_override: boolean;
+  missing_key_data: boolean;
+  findings: Finding[];
+}
+
+export interface AgencyLookupResult {
+  match_status: "exact" | "fuzzy" | "clone_suspected" | "not_found";
+  agency_id?: string | null;
+  official_name?: string | null;
+  license_no?: string | null;
+  status?: AgencyStatus | null;
+  official_phones: string[];
+  official_address?: string | null;
+  match_score: number;
+  phone_mismatch: boolean;
+  owner_overlap_warning?: string | null;
+  source_url?: string | null;
+  last_updated?: string | null;
+}
+
+export interface AgencyRecord {
+  id: string;
+  name: string;
+  aliases: string[];
+  license_no: string;
+  status: AgencyStatus;
+  issued_on: string;
+  expires_on: string;
+  address: string;
+  district?: string | null;
+  phones: string[];
+  email?: string | null;
+  owners: string[];
+  countries_recruiting: string[];
+  source_url: string;
+  last_updated: string;
+}
+
+export interface FeeCheckResult {
+  status: "within_limit" | "above_limit" | "could_not_verify";
+  max_fee_lkr?: number | null;
+  demanded_lkr: number;
+  difference_lkr?: number | null;
+  effective_date?: string | null;
+  outdated_warning: boolean;
+  source_url?: string | null;
+}
+
+export interface OfficialContact {
+  id: string;
+  body: string;
+  purpose: string;
+  situations: string[];
+  country?: string | null;
+  phone: string;
+  url?: string | null;
+  language_support: LanguageCode[];
+}
+
+export interface HandoffSummary {
+  verdict: VerdictLabel;
+  score: number;
+  agency_name?: string | null;
+  country?: string | null;
+  key_red_flags: string[];
+  recommended_contacts: OfficialContact[];
+  summary_text: string;
+}
+
+export interface EmergencyCheckResult {
+  is_emergency: boolean;
+  situation_type?: string | null;
+  matched_signals: string[];
+}
+
+export interface ContractExtractionResult {
+  employer_name?: string | null;
+  country?: string | null;
+  job_title?: string | null;
+  monthly_salary?: number | null;
+  currency?: string | null;
+  working_hours_per_day?: number | null;
+  contract_duration_months?: number | null;
+  housing_provided?: boolean | null;
+  return_ticket_provided?: boolean | null;
+  salary_deductions?: string | null;
+  passport_retention_clause?: boolean | null;
+  unreadable_pages: number[];
+  confidence: Record<string, "high" | "low" | "missing">;
+}
+
+export interface AgencyCheckRequest {
+  name?: string;
+  phone?: string;
+  address?: string;
+  channel: string;
+  language: LanguageCode;
+}
+
+export interface FeeCheckRequest {
+  country: string;
+  job_category: string;
+  amount_lkr: number;
+  channel: string;
+  language: LanguageCode;
+}
+
+export interface FullCheckRequest {
+  message_text?: string;
+  agency_name?: string;
+  agency_phone?: string;
+  country?: string;
+  job_title?: string;
+  employer?: string;
+  fee_lkr?: number;
+  contract?: ContractExtractionResult;
+  channel: string;
+  language: LanguageCode;
+}
+
+export interface FeedbackRequest {
+  check_id: number;
+  helpful: boolean;
+  comment?: string;
+}
+
+export interface AgentChatRequest {
+  message: string;
+  session_id?: string;
+  user_id: string;
+}
+
+export interface HealthResponse {
+  status: string;
+  service: string;
+}
+
+export interface AgencyCheckResponse {
+  check_id: number;
+  agency: AgencyLookupResult;
+  verdict: RiskVerdict;
+}
+
+export interface FeeCheckResponse {
+  check_id: number;
+  fee: FeeCheckResult;
+  verdict: RiskVerdict;
+}
+
+export interface FullVerificationResponse {
+  mode: "verification";
+  check_id: number;
+  verdict: RiskVerdict;
+  handoff: HandoffSummary;
+}
+
+export interface EmergencyHelpResponse {
+  mode: "emergency_help";
+  emergency: EmergencyCheckResult;
+  contacts: OfficialContact[];
+}
+
+export type FullCheckResponse = FullVerificationResponse | EmergencyHelpResponse;
+
+export interface FeedbackResponse {
+  feedback_id: number;
+  status: string;
+}
+
+export interface AgentChatResponse {
+  session_id: string;
+  reply: string;
+}
+
+export function isEmergencyHelp(
+  result: FullCheckResponse,
+): result is EmergencyHelpResponse {
+  return result.mode === "emergency_help";
+}
+
+export function isVerdictLabel(value: string): value is VerdictLabel {
+  return (VERDICT_LABELS as readonly string[]).includes(value);
+}
