@@ -16,8 +16,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${noto.variable} ${sinhala.variable} ${tamil.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${noto.variable} ${sinhala.variable} ${tamil.variable} antialiased`}
+        suppressHydrationWarning
+      >
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
