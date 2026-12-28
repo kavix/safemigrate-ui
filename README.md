@@ -52,6 +52,10 @@ npm run build:pages
 
 That build sets `GITHUB_PAGES=true` and `NEXT_PUBLIC_SAFEMIGRATE_API_URL` to the production backend. The Railway service must allow the browser origin `https://kavix.github.io` through `SAFEMIGRATE_CORS_ORIGINS`.
 
+## Railway
+
+The UI image listens on `$PORT` and proxies `/backend` to `SAFEMIGRATE_BACKEND_URL`. After the Railway UI domain exists, add that origin to the API `SAFEMIGRATE_UI_ORIGIN` or `SAFEMIGRATE_CORS_ORIGINS` allowlist.
+
 ## Scripts
 
 

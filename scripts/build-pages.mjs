@@ -8,14 +8,14 @@ const loginRoutes = ["login", "callback", "logout", "session"].map((name) => ({
   parked: `.pages-skip-identity-${name}`,
 }));
 
-function parkDir(from: string, to: string) {
+function parkDir(from, to) {
   if (!existsSync(from)) return;
   rmSync(to, { recursive: true, force: true });
   cpSync(from, to, { recursive: true });
   rmSync(from, { recursive: true, force: true });
 }
 
-function restoreDir(from: string, to: string) {
+function restoreDir(from, to) {
   if (!existsSync(from)) return;
   rmSync(to, { recursive: true, force: true });
   cpSync(from, to, { recursive: true });
