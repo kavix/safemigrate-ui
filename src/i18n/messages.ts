@@ -15,10 +15,12 @@ type Messages = {
   privacyBody: string;
   startAgency: string;
   startFee: string;
+  startFlight: string;
   startFull: string;
   startChat: string;
   agencyTitle: string;
   feeTitle: string;
+  flightTitle: string;
   fullTitle: string;
   chatTitle: string;
   helpTitle: string;
@@ -32,6 +34,17 @@ type Messages = {
   employer: string;
   jobTitle: string;
   feeOptional: string;
+  ticketText: string;
+  ticketHint: string;
+  ticketOptional: string;
+  returnPromised: string;
+  ticketFeeOptional: string;
+  needTicketText: string;
+  flightStatus: string;
+  matchedRoute: string;
+  originAirport: string;
+  destinationAirport: string;
+  tripType: string;
   submit: string;
   review: string;
   back: string;
@@ -67,12 +80,14 @@ type Messages = {
   starterFee: string;
   starterVacancy: string;
   starterContract: string;
+  starterFlight: string;
   emergencyTitle: string;
   emergencyBody: string;
   rateLimit: string;
   offline: string;
   timeout: string;
   serverError: string;
+  unauthorized: string;
   home: string;
   contractOptional: string;
   salary: string;
@@ -87,6 +102,7 @@ type Messages = {
   howStep3: string;
   agencyHint: string;
   feeHint: string;
+  flightHint: string;
   fullHint: string;
   chatHint: string;
   atLeastOne: string;
@@ -119,13 +135,15 @@ export const messages: Record<LanguageCode, Messages> = {
     neverSafe: "SafeMigrate never declares a job or agency safe.",
     privacyTitle: "Privacy",
     privacyBody:
-      "Do not enter passport numbers, NIC numbers, or full names. SafeMigrate does not store those details. Document photos are not collected in this web app.",
+      "Do not enter passport numbers, NIC numbers, PNRs, passenger names, or full names. SafeMigrate does not store those details. Document photos are not collected in this web app.",
     startAgency: "Verify a recruitment agency",
     startFee: "Check recruitment fee limits",
+    startFlight: "Check a promised flight ticket",
     startFull: "Full job ad or contract check",
     startChat: "Ask the SafeMigrate assistant",
     agencyTitle: "Agency check",
     feeTitle: "Fee check",
+    flightTitle: "Flight ticket check",
     fullTitle: "Full check",
     chatTitle: "Assistant",
     helpTitle: "Urgent help",
@@ -139,6 +157,17 @@ export const messages: Record<LanguageCode, Messages> = {
     employer: "Foreign employer",
     jobTitle: "Job title",
     feeOptional: "Fee demanded (LKR, optional)",
+    ticketText: "Ticket or promised flight details",
+    ticketHint: "Paste the ticket, itinerary, or offer text. Include airport codes such as CMB and DXB. Leave out passport, NIC, PNR, and passenger names.",
+    ticketOptional: "Promised ticket details (optional)",
+    returnPromised: "The agency or contract promised a return ticket",
+    ticketFeeOptional: "Extra ticket fee demanded (LKR, optional)",
+    needTicketText: "Paste the ticket or promised flight details.",
+    flightStatus: "Ticket check status",
+    matchedRoute: "Matched CMB route",
+    originAirport: "Origin airport",
+    destinationAirport: "Destination airport",
+    tripType: "Trip type",
     submit: "Check now",
     review: "Review details",
     back: "Back",
@@ -147,7 +176,7 @@ export const messages: Record<LanguageCode, Messages> = {
     loading: "Checking official records…",
     needOneField: "Enter at least an agency name, phone, or address.",
     invalidAmount: "Enter a fee amount of 0 or more.",
-    noPassport: "Do not include passport or NIC numbers.",
+    noPassport: "Do not include passport, NIC, PNR, or passenger names.",
     matchStatus: "Match status",
     licenseStatus: "License status",
     officialName: "Official name",
@@ -168,18 +197,20 @@ export const messages: Record<LanguageCode, Messages> = {
     comment: "Optional comment",
     commentHint: "Do not include passport, NIC, or contact details.",
     feedbackRecorded: "Thank you. Your feedback was recorded.",
-    chatPlaceholder: "Ask about an agency, fee, vacancy, or contract",
+    chatPlaceholder: "Ask about an agency, fee, vacancy, ticket, or contract",
     newSession: "New conversation",
     starterAgency: "Check an agency",
     starterFee: "Check a recruitment fee",
     starterVacancy: "Check a job vacancy",
     starterContract: "Check contract terms",
+    starterFlight: "Check a promised flight ticket",
     emergencyTitle: "Immediate help",
     emergencyBody: "Stop and contact official help now. Do not pay or send documents.",
     rateLimit: "Too many assistant requests. Please wait a minute and try again.",
     offline: "SafeMigrate could not be reached. Check your connection and try again.",
     timeout: "The request timed out. Please try again.",
     serverError: "SafeMigrate could not complete this request.",
+    unauthorized: "SafeMigrate could not authorize this check. Call SLBFE 1989 if you need urgent help.",
     home: "Home",
     contractOptional: "Optional contract details",
     salary: "Monthly salary",
@@ -189,11 +220,12 @@ export const messages: Record<LanguageCode, Messages> = {
     no: "No",
     skipToContent: "Skip to main content",
     howTitle: "How to use SafeMigrate",
-    howStep1: "Choose a check. Start with an agency name, a fee, or a job message.",
+    howStep1: "Choose a check. Start with an agency name, a fee, a promised ticket, or a job message.",
     howStep2: "Enter only the details you have. Do not enter passport or NIC numbers.",
     howStep3: "Read the verdict, findings, and sources. Call SLBFE 1989 for official help.",
     agencyHint: "Check the agency name or phone against SLBFE records before you pay.",
     feeHint: "See whether the fee you were asked to pay is above the published limit.",
+    flightHint: "Check whether the promised CMB route, return ticket, and extra ticket fee match the job offer.",
     fullHint: "Paste a job ad or WhatsApp message and review the combined result.",
     chatHint: "Ask a question. Use the forms when you want a formal check.",
     atLeastOne: "Fill in at least one field.",
@@ -229,13 +261,15 @@ export const messages: Record<LanguageCode, Messages> = {
     neverSafe: "SafeMigrate කිසි විටෙක රැකියාවක් හෝ ආයතනයක් ආරක්ෂිත යැයි ප්‍රකාශ නොකරයි.",
     privacyTitle: "පෞද්ගලිකත්වය",
     privacyBody:
-      "ගමන් බලපත්‍ර අංක, ජා.හැ. අංක හෝ සම්පූර්ණ නම් ඇතුළත් නොකරන්න. SafeMigrate එම විස්තර ගබඩා නොකරයි. මෙම වෙබ් යෙදුම ලේඛන ඡායාරූප එකතු නොකරයි.",
+      "ගමන් බලපත්‍ර අංක, ජා.හැ. අංක, PNR, මගී නම් හෝ සම්පූර්ණ නම් ඇතුළත් නොකරන්න. SafeMigrate එම විස්තර ගබඩා නොකරයි. මෙම වෙබ් යෙදුම ලේඛන ඡායාරූප එකතු නොකරයි.",
     startAgency: "බඳවා ගැනීමේ ආයතනය පරීක්ෂා කරන්න",
     startFee: "බඳවා ගැනීමේ ගාස්තු සීමා පරීක්ෂා කරන්න",
+    startFlight: "පොරොන්දු වූ ගුවන් ටිකට් පත පරීක්ෂා කරන්න",
     startFull: "රැකියා දැන්වීම හෝ ගිවිසුම සම්පූර්ණයෙන් පරීක්ෂා කරන්න",
     startChat: "SafeMigrate සහායකයාගෙන් අසන්න",
     agencyTitle: "ආයතන පරීක්ෂාව",
     feeTitle: "ගාස්තු පරීක්ෂාව",
+    flightTitle: "ගුවන් ටිකට් පරීක්ෂාව",
     fullTitle: "සම්පූර්ණ පරීක්ෂාව",
     chatTitle: "සහායක",
     helpTitle: "හදිසි උදව්",
@@ -249,6 +283,17 @@ export const messages: Record<LanguageCode, Messages> = {
     employer: "විදේශ සේවායෝජකයා",
     jobTitle: "රැකියා නාමය",
     feeOptional: "ඉල්ලූ ගාස්තුව (රු., විකල්ප)",
+    ticketText: "ටිකට් පත හෝ පොරොන්දු වූ ගුවන් විස්තර",
+    ticketHint: "ටිකට් පත, ගමන් විස්තරය හෝ යෝජනා පෙළ අලවන්න. CMB සහ DXB වැනි ගුවන්තොටුපළ කේත ඇතුළත් කරන්න. ගමන් බලපත්‍ර, ජා.හැ., PNR සහ මගී නම් ඉවත් කරන්න.",
+    ticketOptional: "පොරොන්දු වූ ටිකට් විස්තර (විකල්ප)",
+    returnPromised: "ආයතනය හෝ ගිවිසුම ආපසු ටිකට් පතක් පොරොන්දු විය",
+    ticketFeeOptional: "අමතර ටිකට් ගාස්තුව (රු., විකල්ප)",
+    needTicketText: "ටිකට් පත හෝ පොරොන්දු වූ ගුවන් විස්තර අලවන්න.",
+    flightStatus: "ටිකට් පරීක්ෂා තත්ත්වය",
+    matchedRoute: "ගැලපුණු CMB මාර්ගය",
+    originAirport: "පිටත්වන ගුවන්තොටුපළ",
+    destinationAirport: "ගමනාන්ත ගුවන්තොටුපළ",
+    tripType: "ගමන් වර්ගය",
     submit: "දැන් පරීක්ෂා කරන්න",
     review: "විස්තර සමාලෝචනය",
     back: "ආපසු",
@@ -257,7 +302,7 @@ export const messages: Record<LanguageCode, Messages> = {
     loading: "නිල වාර්තා පරීක්ෂා කරමින්…",
     needOneField: "අවම වශයෙන් ආයතන නම, දුරකථනය හෝ ලිපිනය ඇතුළත් කරන්න.",
     invalidAmount: "0 හෝ ඊට වැඩි ගාස්තුවක් ඇතුළත් කරන්න.",
-    noPassport: "ගමන් බලපත්‍ර හෝ ජා.හැ. අංක ඇතුළත් නොකරන්න.",
+    noPassport: "ගමන් බලපත්‍ර, ජා.හැ., PNR හෝ මගී නම් ඇතුළත් නොකරන්න.",
     matchStatus: "ගැලපීමේ තත්ත්වය",
     licenseStatus: "බලපත්‍ර තත්ත්වය",
     officialName: "නිල නම",
@@ -278,18 +323,20 @@ export const messages: Record<LanguageCode, Messages> = {
     comment: "විකල්ප අදහස",
     commentHint: "ගමන් බලපත්‍ර, ජා.හැ. හෝ සම්බන්ධතා විස්තර ඇතුළත් නොකරන්න.",
     feedbackRecorded: "ස්තූතියි. ඔබේ අදහස සටහන් විය.",
-    chatPlaceholder: "ආයතනය, ගාස්තුව, රැකියාව හෝ ගිවිසුම ගැන අසන්න",
+    chatPlaceholder: "ආයතනය, ගාස්තුව, රැකියාව, ටිකට් පත හෝ ගිවිසුම ගැන අසන්න",
     newSession: "නව සංවාදය",
     starterAgency: "ආයතනයක් පරීක්ෂා කරන්න",
     starterFee: "බඳවා ගැනීමේ ගාස්තුව පරීක්ෂා කරන්න",
     starterVacancy: "රැකියා පුරප්පාඩුව පරීක්ෂා කරන්න",
     starterContract: "ගිවිසුම් කොන්දේසි පරීක්ෂා කරන්න",
+    starterFlight: "පොරොන්දු වූ ගුවන් ටිකට් පත පරීක්ෂා කරන්න",
     emergencyTitle: "ක්ෂණික උදව්",
     emergencyBody: "නවත්වා දැන් නිල උදව් අමතන්න. මුදල් ගෙවන්න එපා. ලේඛන යවන්න එපා.",
     rateLimit: "සහායක ඉල්ලීම් වැඩිය. මිනිත්තුවක් රැඳී නැවත උත්සාහ කරන්න.",
     offline: "SafeMigrate වෙත ළඟා විය නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
     timeout: "ඉල්ලීම කල් ඉකුත් විය. නැවත උත්සාහ කරන්න.",
     serverError: "SafeMigrateට මෙම ඉල්ලීම සම්පූර්ණ කළ නොහැකි විය.",
+    unauthorized: "SafeMigrateට මෙම පරීක්ෂාව අවසර දිය නොහැකි විය. හදිසි උදව් සඳහා SLBFE 1989 අමතන්න.",
     home: "මුල් පිටුව",
     contractOptional: "විකල්ප ගිවිසුම් විස්තර",
     salary: "මාසික වැටුප",
@@ -299,11 +346,12 @@ export const messages: Record<LanguageCode, Messages> = {
     no: "නැත",
     skipToContent: "ප්‍රධාන අන්තර්ගතයට යන්න",
     howTitle: "SafeMigrate භාවිතා කරන ආකාරය",
-    howStep1: "පරීක්ෂාවක් තෝරන්න. ආයතන නම, ගාස්තුව හෝ රැකියා පණිවිඩයකින් අරඹන්න.",
+    howStep1: "පරීක්ෂාවක් තෝරන්න. ආයතන නම, ගාස්තුව, පොරොන්දු වූ ටිකට් පත හෝ රැකියා පණිවිඩයකින් අරඹන්න.",
     howStep2: "ඔබ සතු විස්තර පමණක් ඇතුළත් කරන්න. ගමන් බලපත්‍ර හෝ ජා.හැ. අංක ඇතුළත් නොකරන්න.",
     howStep3: "තීන්දුව, සොයාගැනීම් සහ මූලාශ්‍ර කියවන්න. නිල උදව් සඳහා SLBFE 1989 අමතන්න.",
     agencyHint: "මුදල් ගෙවීමට පෙර ආයතන නම හෝ දුරකථනය SLBFE වාර්තා සමඟ පරීක්ෂා කරන්න.",
     feeHint: "ඔබෙන් ඉල්ලූ ගාස්තුව ප්‍රකාශිත සීමාවට වඩා වැඩිදැයි බලන්න.",
+    flightHint: "පොරොන්දු වූ CMB මාර්ගය, ආපසු ටිකට් පත සහ අමතර ටිකට් ගාස්තුව රැකියා යෝජනාවට ගැලපේදැයි පරීක්ෂා කරන්න.",
     fullHint: "රැකියා දැන්වීමක් හෝ WhatsApp පණිවිඩයක් අලවා ඒකාබද්ධ ප්‍රතිඵලය බලන්න.",
     chatHint: "ප්‍රශ්නයක් අසන්න. නිල පරීක්ෂාවක් සඳහා පෝරම භාවිතා කරන්න.",
     atLeastOne: "අවම වශයෙන් එක් ක්ෂේත්‍රයක් පුරවන්න.",
@@ -339,13 +387,15 @@ export const messages: Record<LanguageCode, Messages> = {
     neverSafe: "SafeMigrate ஒரு வேலையையோ முகவரையோ பாதுகாப்பானது என்று அறிவிக்காது.",
     privacyTitle: "தனியுரிமை",
     privacyBody:
-      "கடவுச்சீட்டு எண், தே.அ. எண் அல்லது முழுப் பெயரை உள்ளிட வேண்டாம். SafeMigrate அவற்றைச் சேமிக்காது. இந்த வலைச் செயலி ஆவணப் படங்களைச் சேகரிப்பதில்லை.",
+      "கடவுச்சீட்டு எண், தே.அ. எண், PNR, பயணி பெயர் அல்லது முழுப் பெயரை உள்ளிட வேண்டாம். SafeMigrate அவற்றைச் சேமிக்காது. இந்த வலைச் செயலி ஆவணப் படங்களைச் சேகரிப்பதில்லை.",
     startAgency: "ஆட்சேர்ப்பு முகவரைச் சரிபார்க்கவும்",
     startFee: "ஆட்சேர்ப்பு கட்டண வரம்பைச் சரிபார்க்கவும்",
+    startFlight: "வாக்களிக்கப்பட்ட விமான டிக்கெட்டைச் சரிபார்க்கவும்",
     startFull: "வேலை விளம்பரம் அல்லது ஒப்பந்தத்தை முழுமையாகச் சரிபார்க்கவும்",
     startChat: "SafeMigrate உதவியாளரிடம் கேளுங்கள்",
     agencyTitle: "முகவர் சரிபார்ப்பு",
     feeTitle: "கட்டணச் சரிபார்ப்பு",
+    flightTitle: "விமான டிக்கெட் சரிபார்ப்பு",
     fullTitle: "முழுச் சரிபார்ப்பு",
     chatTitle: "உதவியாளர்",
     helpTitle: "அவசர உதவி",
@@ -359,6 +409,17 @@ export const messages: Record<LanguageCode, Messages> = {
     employer: "வெளிநாட்டு முதலாளி",
     jobTitle: "வேலைப் பெயர்",
     feeOptional: "கேட்கப்பட்ட கட்டணம் (ரூ., விருப்பம்)",
+    ticketText: "டிக்கெட் அல்லது வாக்களிக்கப்பட்ட விமான விவரங்கள்",
+    ticketHint: "டிக்கெட், பயண விவரம் அல்லது வாய்ப்பு உரையை ஒட்டவும். CMB மற்றும் DXB போன்ற விமான நிலையக் குறியீடுகளைச் சேர்க்கவும். கடவுச்சீட்டு, தே.அ., PNR மற்றும் பயணி பெயர்களை விடவும்.",
+    ticketOptional: "வாக்களிக்கப்பட்ட டிக்கெட் விவரங்கள் (விருப்பம்)",
+    returnPromised: "முகவர் அல்லது ஒப்பந்தம் திரும்பும் டிக்கெட்டை வாக்களித்தது",
+    ticketFeeOptional: "கூடுதல் டிக்கெட் கட்டணம் (ரூ., விருப்பம்)",
+    needTicketText: "டிக்கெட் அல்லது வாக்களிக்கப்பட்ட விமான விவரங்களை ஒட்டவும்.",
+    flightStatus: "டிக்கெட் சரிபார்ப்பு நிலை",
+    matchedRoute: "பொருந்திய CMB பாதை",
+    originAirport: "புறப்படும் விமான நிலையம்",
+    destinationAirport: "சேரும் விமான நிலையம்",
+    tripType: "பயண வகை",
     submit: "இப்போது சரிபார்க்கவும்",
     review: "விவரங்களை மதிப்பாய்வு செய்க",
     back: "பின்செல்",
@@ -367,7 +428,7 @@ export const messages: Record<LanguageCode, Messages> = {
     loading: "அதிகாரப்பூர்வ பதிவுகள் சரிபார்க்கப்படுகின்றன…",
     needOneField: "குறைந்தது முகவர் பெயர், தொலைபேசி அல்லது முகவரியை உள்ளிடவும்.",
     invalidAmount: "0 அல்லது அதற்கு மேற்பட்ட கட்டணத்தை உள்ளிடவும்.",
-    noPassport: "கடவுச்சீட்டு அல்லது தே.அ. எண்களைச் சேர்க்க வேண்டாம்.",
+    noPassport: "கடவுச்சீட்டு, தே.அ., PNR அல்லது பயணி பெயர்களைச் சேர்க்க வேண்டாம்.",
     matchStatus: "பொருத்த நிலை",
     licenseStatus: "உரிம நிலை",
     officialName: "அதிகாரப்பூர்வ பெயர்",
@@ -388,18 +449,20 @@ export const messages: Record<LanguageCode, Messages> = {
     comment: "விருப்பக் கருத்து",
     commentHint: "கடவுச்சீட்டு, தே.அ. அல்லது தொடர்பு விவரங்களைச் சேர்க்க வேண்டாம்.",
     feedbackRecorded: "நன்றி. உங்கள் கருத்து பதிவு செய்யப்பட்டது.",
-    chatPlaceholder: "முகவர், கட்டணம், வேலை அல்லது ஒப்பந்தம் பற்றி கேளுங்கள்",
+    chatPlaceholder: "முகவர், கட்டணம், வேலை, டிக்கெட் அல்லது ஒப்பந்தம் பற்றி கேளுங்கள்",
     newSession: "புதிய உரையாடல்",
     starterAgency: "முகவரைச் சரிபார்க்கவும்",
     starterFee: "ஆட்சேர்ப்பு கட்டணத்தைச் சரிபார்க்கவும்",
     starterVacancy: "வேலை காலியிடத்தைச் சரிபார்க்கவும்",
     starterContract: "ஒப்பந்த விதிகளைச் சரிபார்க்கவும்",
+    starterFlight: "வாக்களிக்கப்பட்ட விமான டிக்கெட்டைச் சரிபார்க்கவும்",
     emergencyTitle: "உடனடி உதவி",
     emergencyBody: "நிறுத்தி இப்போது அதிகாரப்பூர்வ உதவியைத் தொடர்புகொள்ளவும். பணம் செலுத்த வேண்டாம். ஆவணங்களை அனுப்ப வேண்டாம்.",
     rateLimit: "உதவியாளர் கோரிக்கைகள் அதிகம். ஒரு நிமிடம் காத்திருந்து மீண்டும் முயலவும்.",
     offline: "SafeMigrate ஐ அணுக முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
     timeout: "கோரிக்கை நேரம் முடிந்தது. மீண்டும் முயலவும்.",
     serverError: "SafeMigrate இந்தக் கோரிக்கையை முடிக்க முடியவில்லை.",
+    unauthorized: "SafeMigrate இந்தச் சரிபார்ப்பை அனுமதிக்க முடியவில்லை. அவசர உதவிக்கு SLBFE 1989 ஐ அழைக்கவும்.",
     home: "முகப்பு",
     contractOptional: "விருப்ப ஒப்பந்த விவரங்கள்",
     salary: "மாதச் சம்பளம்",
@@ -409,11 +472,12 @@ export const messages: Record<LanguageCode, Messages> = {
     no: "இல்லை",
     skipToContent: "முதன்மை உள்ளடக்கத்திற்குச் செல்லவும்",
     howTitle: "SafeMigrate ஐ எப்படிப் பயன்படுத்துவது",
-    howStep1: "ஒரு சரிபார்ப்பைத் தேர்ந்தெடுக்கவும். முகவர் பெயர், கட்டணம் அல்லது வேலைச் செய்தியுடன் தொடங்கவும்.",
+    howStep1: "ஒரு சரிபார்ப்பைத் தேர்ந்தெடுக்கவும். முகவர் பெயர், கட்டணம், வாக்களிக்கப்பட்ட டிக்கெட் அல்லது வேலைச் செய்தியுடன் தொடங்கவும்.",
     howStep2: "உங்களிடம் உள்ள விவரங்களை மட்டும் உள்ளிடவும். கடவுச்சீட்டு அல்லது தே.அ. எண்களை உள்ளிட வேண்டாம்.",
     howStep3: "தீர்ப்பு, கண்டுபிடிப்புகள் மற்றும் மூலங்களைப் படிக்கவும். அதிகாரப்பூர்வ உதவிக்கு SLBFE 1989 ஐ அழைக்கவும்.",
     agencyHint: "பணம் செலுத்தும் முன் முகவர் பெயர் அல்லது தொலைபேசியை SLBFE பதிவுகளுடன் சரிபார்க்கவும்.",
     feeHint: "உங்களிடம் கேட்கப்பட்ட கட்டணம் வெளியிடப்பட்ட வரம்பை விட அதிகமா எனப் பார்க்கவும்.",
+    flightHint: "வாக்களிக்கப்பட்ட CMB பாதை, திரும்பும் டிக்கெட் மற்றும் கூடுதல் டிக்கெட் கட்டணம் வேலை வாய்ப்புடன் பொருந்துகிறதா எனச் சரிபார்க்கவும்.",
     fullHint: "வேலை விளம்பரம் அல்லது WhatsApp செய்தியை ஒட்டி ஒருங்கிணைந்த முடிவைப் பார்க்கவும்.",
     chatHint: "ஒரு கேள்வியைக் கேளுங்கள். முறையான சரிபார்ப்புக்கு படிவங்களைப் பயன்படுத்தவும்.",
     atLeastOne: "குறைந்தது ஒரு புலத்தை நிரப்பவும்.",

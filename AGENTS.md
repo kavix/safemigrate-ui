@@ -33,6 +33,7 @@ Use the typed contracts documented in `IMPLEMENTATION_PLAN.md`:
 
 - `POST /check/agency`
 - `POST /check/fee`
+- `POST /check/flight`
 - `POST /check/full`
 - `POST /agent/chat`
 - `POST /feedback`

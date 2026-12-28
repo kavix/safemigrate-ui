@@ -79,6 +79,37 @@ export const WEBMCP_TOOLS: ModelContextTool[] = [
     },
   },
   {
+    name: "safemigrate_check_flight",
+    description:
+      "Verify a promised flight ticket route, return ticket, and extra ticket fee. Never describe the result as safe.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticket_text: { type: "string" },
+        country: { type: "string" },
+        return_ticket_promised: { type: "boolean" },
+        ticket_fee_lkr: { type: "number" },
+        language: { type: "string", enum: ["si", "ta", "en"] },
+      },
+      required: ["ticket_text"],
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true },
+    execute: async (input) => {
+      const clean = sanitizeToolInput(input);
+      const result = await api.checkFlight({
+        ticket_text: String(clean.ticket_text || ""),
+        country: typeof clean.country === "string" ? clean.country : undefined,
+        return_ticket_promised:
+          typeof clean.return_ticket_promised === "boolean" ? clean.return_ticket_promised : undefined,
+        ticket_fee_lkr: typeof clean.ticket_fee_lkr === "number" ? clean.ticket_fee_lkr : undefined,
+        channel: "web-mcp",
+        language: languageOf(clean.language),
+      });
+      window.dispatchEvent(new CustomEvent("safemigrate:flight-result", { detail: result }));
+      return wrapToolResult(result, `Flight check verdict: ${result.verdict.verdict}`);
+    },
+  },
+  {
     name: "safemigrate_run_full_check",
     description:
       "Run a full recruitment check. If the worker is in danger, this returns emergency contacts instead of a verdict.",
@@ -92,6 +123,9 @@ export const WEBMCP_TOOLS: ModelContextTool[] = [
         job_title: { type: "string" },
         employer: { type: "string" },
         fee_lkr: { type: "number" },
+        ticket_text: { type: "string" },
+        return_ticket_promised: { type: "boolean" },
+        ticket_fee_lkr: { type: "number" },
         language: { type: "string", enum: ["si", "ta", "en"] },
       },
     },
@@ -106,6 +140,10 @@ export const WEBMCP_TOOLS: ModelContextTool[] = [
         job_title: typeof clean.job_title === "string" ? clean.job_title : undefined,
         employer: typeof clean.employer === "string" ? clean.employer : undefined,
         fee_lkr: typeof clean.fee_lkr === "number" ? clean.fee_lkr : undefined,
+        ticket_text: typeof clean.ticket_text === "string" ? clean.ticket_text : undefined,
+        return_ticket_promised:
+          typeof clean.return_ticket_promised === "boolean" ? clean.return_ticket_promised : undefined,
+        ticket_fee_lkr: typeof clean.ticket_fee_lkr === "number" ? clean.ticket_fee_lkr : undefined,
         channel: "web-mcp",
         language: languageOf(clean.language),
       });

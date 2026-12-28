@@ -8,6 +8,7 @@ export function errorText(error: unknown, t: ReturnType<typeof useLanguage>["t"]
     if (error.kind === "offline") return t.offline;
     if (error.kind === "timeout") return t.timeout;
     if (error.kind === "rate_limit") return t.rateLimit;
+    if (error.kind === "unauthorized") return t.unauthorized;
     return error.message || t.serverError;
   }
   return t.serverError;

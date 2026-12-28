@@ -8,6 +8,7 @@ export default function HomePage() {
   const cards = [
     { href: "/check/agency", title: t.startAgency, hint: t.agencyHint },
     { href: "/check/fee", title: t.startFee, hint: t.feeHint },
+    { href: "/check/flight", title: t.startFlight, hint: t.flightHint },
     { href: "/check/full", title: t.startFull, hint: t.fullHint },
     { href: "/agent/chat", title: t.startChat, hint: t.chatHint },
   ];

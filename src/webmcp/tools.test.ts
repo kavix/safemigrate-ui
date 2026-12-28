@@ -11,6 +11,7 @@ describe("WebMCP tools", () => {
         "safemigrate_check_agency",
         "safemigrate_get_agency",
         "safemigrate_check_fee",
+        "safemigrate_check_flight",
         "safemigrate_run_full_check",
         "safemigrate_emergency_triage",
         "safemigrate_agent_chat",

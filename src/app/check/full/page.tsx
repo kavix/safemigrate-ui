@@ -11,7 +11,17 @@ import type { ContractExtractionResult, FullCheckResponse } from "@/lib/api/type
 import { isEmergencyHelp } from "@/lib/api/types";
 import { containsSensitiveId } from "@/lib/privacy";
 
-const COUNTRIES = ["UAE", "Saudi Arabia", "Kuwait", "Qatar"];
+const COUNTRIES = [
+  "UAE",
+  "Saudi Arabia",
+  "Kuwait",
+  "Qatar",
+  "Oman",
+  "Malaysia",
+  "Singapore",
+  "South Korea",
+  "Japan",
+];
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
@@ -32,6 +42,9 @@ export default function FullCheckPage() {
   const [jobTitle, setJobTitle] = useState("");
   const [employer, setEmployer] = useState("");
   const [fee, setFee] = useState("");
+  const [ticketText, setTicketText] = useState("");
+  const [returnPromised, setReturnPromised] = useState(false);
+  const [ticketFee, setTicketFee] = useState("");
   const [salary, setSalary] = useState("");
   const [hours, setHours] = useState("");
   const [passportClause, setPassportClause] = useState(false);
@@ -40,13 +53,14 @@ export default function FullCheckPage() {
   const [busy, setBusy] = useState(false);
 
   function validate(): string | null {
-    if (![messageText, agencyName, agencyPhone, jobTitle].some((value) => value.trim())) {
+    if (![messageText, agencyName, agencyPhone, jobTitle, ticketText].some((value) => value.trim())) {
       return t.atLeastOne;
     }
-    if ([messageText, agencyName, agencyPhone, employer].some(containsSensitiveId)) {
+    if ([messageText, agencyName, agencyPhone, employer, ticketText].some(containsSensitiveId)) {
       return t.noPassport;
     }
     if (fee && (!Number.isFinite(Number(fee)) || Number(fee) < 0)) return t.invalidAmount;
+    if (ticketFee && (!Number.isFinite(Number(ticketFee)) || Number(ticketFee) < 0)) return t.invalidAmount;
     return null;
   }
 
@@ -79,6 +93,9 @@ export default function FullCheckPage() {
           employer: employer || undefined,
           fee_lkr: fee ? Number(fee) : undefined,
           contract,
+          ticket_text: ticketText.trim() || undefined,
+          return_ticket_promised: ticketText.trim() ? returnPromised : undefined,
+          ticket_fee_lkr: ticketFee ? Number(ticketFee) : undefined,
           channel: "web",
           language,
         }),
@@ -135,7 +152,7 @@ export default function FullCheckPage() {
       className="panel space-y-4"
       onSubmit={onSubmit}
       toolname="safemigrate_form_full_check"
-      tooldescription="Run a full recruitment ad, agency, fee, and contract risk check"
+      tooldescription="Run a full recruitment ad, agency, fee, ticket, and contract risk check"
     >
       <h1 className="text-2xl font-semibold">{t.fullTitle}</h1>
       <p className="text-sm text-[var(--muted)]">{t.fullHint}</p>
@@ -215,6 +232,34 @@ export default function FullCheckPage() {
               onChange={(event) => setFee(event.target.value)}
             />
           </Field>
+          <Field label={t.ticketOptional} hint={t.ticketHint}>
+            <textarea
+              className="control min-h-24"
+              name="ticket_text"
+              toolparamdescription="Optional promised ticket or itinerary text without passport, NIC, PNR, or passenger names"
+              value={ticketText}
+              onChange={(event) => setTicketText(event.target.value)}
+            />
+          </Field>
+          <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+            <input
+              className="h-5 w-5"
+              type="checkbox"
+              checked={returnPromised}
+              onChange={(event) => setReturnPromised(event.target.checked)}
+            />
+            {t.returnPromised}
+          </label>
+          <Field label={t.ticketFeeOptional}>
+            <input
+              className="control"
+              name="ticket_fee_lkr"
+              inputMode="decimal"
+              toolparamdescription="Optional extra ticket fee demanded in LKR"
+              value={ticketFee}
+              onChange={(event) => setTicketFee(event.target.value)}
+            />
+          </Field>
           <fieldset className="rounded-xl border border-black/10 p-4">
             <legend className="px-1 text-sm font-semibold">{t.contractOptional}</legend>
             <div className="mt-2 space-y-4">
@@ -257,6 +302,9 @@ export default function FullCheckPage() {
             <ReviewRow label={t.jobTitle} value={shown(jobTitle)} />
             <ReviewRow label={t.employer} value={shown(employer)} />
             <ReviewRow label={t.feeOptional} value={fee.trim() ? `${fee} LKR` : t.notProvided} />
+            <ReviewRow label={t.ticketOptional} value={shown(ticketText)} />
+            <ReviewRow label={t.returnPromised} value={returnPromised ? t.yes : t.no} />
+            <ReviewRow label={t.ticketFeeOptional} value={ticketFee.trim() ? `${ticketFee} LKR` : t.notProvided} />
             <ReviewRow label={t.salary} value={shown(salary)} />
             <ReviewRow label={t.hours} value={shown(hours)} />
             <ReviewRow label={t.passportClause} value={passportClause ? t.yes : t.no} />

@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { AgencyCheckResponse, FeeCheckResponse, FullCheckResponse } from "@/lib/api/types";
+import type {
+  AgencyCheckResponse,
+  FeeCheckResponse,
+  FlightCheckResponse,
+  FullCheckResponse,
+} from "@/lib/api/types";
 import { isEmergencyHelp } from "@/lib/api/types";
 import { CheckResult } from "./CheckResult";
 import { EmergencyHelp } from "./EmergencyHelp";
@@ -9,6 +14,7 @@ import { EmergencyHelp } from "./EmergencyHelp";
 type BridgeResult =
   | { kind: "agency"; data: AgencyCheckResponse }
   | { kind: "fee"; data: FeeCheckResponse }
+  | { kind: "flight"; data: FlightCheckResponse }
   | { kind: "full"; data: FullCheckResponse };
 
 export function WebMcpResultBridge() {
@@ -19,14 +25,18 @@ export function WebMcpResultBridge() {
       setResult({ kind: "agency", data: (event as CustomEvent<AgencyCheckResponse>).detail });
     const onFee = (event: Event) =>
       setResult({ kind: "fee", data: (event as CustomEvent<FeeCheckResponse>).detail });
+    const onFlight = (event: Event) =>
+      setResult({ kind: "flight", data: (event as CustomEvent<FlightCheckResponse>).detail });
     const onFull = (event: Event) =>
       setResult({ kind: "full", data: (event as CustomEvent<FullCheckResponse>).detail });
     window.addEventListener("safemigrate:agency-result", onAgency);
     window.addEventListener("safemigrate:fee-result", onFee);
+    window.addEventListener("safemigrate:flight-result", onFlight);
     window.addEventListener("safemigrate:full-result", onFull);
     return () => {
       window.removeEventListener("safemigrate:agency-result", onAgency);
       window.removeEventListener("safemigrate:fee-result", onFee);
+      window.removeEventListener("safemigrate:flight-result", onFlight);
       window.removeEventListener("safemigrate:full-result", onFull);
     };
   }, []);
@@ -51,7 +61,7 @@ export function WebMcpResultBridge() {
       </div>
     );
   }
-  if (result.kind === "agency" || result.kind === "fee") {
+  if (result.kind === "agency" || result.kind === "fee" || result.kind === "flight") {
     return (
       <div className="mb-6">
         <CheckResult

@@ -83,6 +83,7 @@ export default function ChatPage() {
     t.starterFee,
     t.starterVacancy,
     t.starterContract,
+    t.starterFlight,
     t.call1989,
   ];
 
