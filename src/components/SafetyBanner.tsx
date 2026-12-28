@@ -7,7 +7,7 @@ export function SafetyBanner() {
   const { t } = useLanguage();
   return (
     <div className="bg-[var(--amber)] text-white">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:py-3">
         <p className="text-sm font-medium sm:text-base">{t.hotlineBanner}</p>
         <div className="flex flex-wrap gap-2">
           <a

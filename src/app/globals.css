@@ -90,6 +90,39 @@ textarea:focus-visible {
   color: white;
 }
 
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.scenario-card {
+  display: block;
+  min-height: 7.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  background: var(--card);
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 1px 2px rgb(11 31 51 / 0.04);
+}
+
+.scenario-card:hover,
+.scenario-card:focus-visible {
+  border-color: var(--teal);
+}
+
+.form-actions {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-radius: 0.9rem;
+  background: rgb(255 253 248 / 0.94);
+  padding: 0.65rem 0;
+}
+
 .btn-primary:disabled,
 .btn-secondary:disabled,
 .btn-danger:disabled {

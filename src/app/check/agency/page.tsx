@@ -4,10 +4,12 @@ import { FormEvent, useState } from "react";
 import { CheckResult } from "@/components/CheckResult";
 import { Citation } from "@/components/Citation";
 import { Field } from "@/components/Field";
+import { PageIntro } from "@/components/PageIntro";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
 import type { AgencyCheckResponse } from "@/lib/api/types";
+import { agencyMatchText, licenseStatusText } from "@/lib/labels";
 import { containsSensitiveId } from "@/lib/privacy";
 
 export default function AgencyCheckPage() {
@@ -63,24 +65,18 @@ export default function AgencyCheckPage() {
         verdict={result.verdict}
         onReset={() => setResult(null)}
         extra={
-          <section className="panel text-sm">
-            <p>
-              <strong>{t.matchStatus}:</strong> {result.agency.match_status}
-            </p>
-            {result.agency.match_status === "not_found" ? <p className="mt-2">{t.notFound}</p> : null}
+          <section className="panel space-y-2 text-sm">
+            <p>{agencyMatchText(result.agency.match_status, t)}</p>
+            {result.agency.match_status === "not_found" ? <p>{t.notFound}</p> : null}
             {result.agency.match_status === "clone_suspected" || result.agency.phone_mismatch ? (
-              <p className="mt-2 text-[var(--danger)]">{t.cloneWarning}</p>
+              <p className="text-[var(--danger)]">{t.cloneWarning}</p>
             ) : null}
             {result.agency.official_name ? (
-              <p className="mt-2">
+              <p>
                 <strong>{t.officialName}:</strong> {result.agency.official_name}
               </p>
             ) : null}
-            {result.agency.status ? (
-              <p>
-                <strong>{t.licenseStatus}:</strong> {result.agency.status}
-              </p>
-            ) : null}
+            {result.agency.status ? <p>{licenseStatusText(result.agency.status, language)}</p> : null}
             {result.agency.official_phones.length ? (
               <p>
                 <strong>{t.officialPhones}:</strong> {result.agency.official_phones.join(", ")}
@@ -108,8 +104,7 @@ export default function AgencyCheckPage() {
       toolname="safemigrate_form_check_agency"
       tooldescription="Verify a Sri Lankan foreign employment agency by name or phone against SLBFE records"
     >
-      <h1 className="text-2xl font-semibold">{t.agencyTitle}</h1>
-      <p className="text-sm text-[var(--muted)]">{t.agencyHint}</p>
+      <PageIntro title={t.startAgency} hint={t.agencyHint} />
       <p className="text-sm text-[var(--muted)]">{t.noPassport}</p>
       <p className="text-sm text-[var(--muted)]">{t.atLeastOne}</p>
       <Field label={t.name}>
@@ -145,9 +140,11 @@ export default function AgencyCheckPage() {
         />
       </Field>
       {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
-      <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
-        {busy ? t.loading : t.submit}
-      </button>
+      <div className="form-actions">
+        <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
+          {busy ? t.loading : t.submit}
+        </button>
+      </div>
     </form>
   );
 }

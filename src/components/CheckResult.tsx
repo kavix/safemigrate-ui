@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { HandoffSummary, RiskVerdict } from "@/lib/api/types";
+import { workerHandoff } from "@/lib/labels";
 import { FeedbackForm } from "./FeedbackForm";
 import { FindingCard } from "./FindingCard";
 import { VerdictBanner } from "./VerdictBanner";
@@ -40,13 +42,28 @@ export function CheckResult({
       {handoff ? (
         <section className="panel">
           <h2 className="font-semibold">{t.nextSteps}</h2>
-          <pre className="mt-2 whitespace-pre-wrap font-sans text-sm">{handoff.summary_text}</pre>
+          <pre className="mt-2 whitespace-pre-wrap font-sans text-sm">{workerHandoff(handoff.summary_text)}</pre>
         </section>
       ) : null}
+      <section className="panel space-y-3">
+        <h2 className="font-semibold">{t.nextAction}</h2>
+        <p className="text-sm text-[var(--muted)]">{t.callBeforePay}</p>
+        <div className="flex flex-wrap gap-2">
+          <a className="btn-danger" href="tel:1989">
+            {t.call1989}
+          </a>
+          <Link className="btn-secondary" href="/help">
+            {t.urgentHelp}
+          </Link>
+          <button className="btn-secondary" onClick={onReset} type="button">
+            {t.newCheck}
+          </button>
+          <Link className="btn-secondary" href="/">
+            {t.backHome}
+          </Link>
+        </div>
+      </section>
       <FeedbackForm checkId={checkId} />
-      <button className="btn-secondary" onClick={onReset} type="button">
-        {t.newCheck}
-      </button>
     </div>
   );
 }

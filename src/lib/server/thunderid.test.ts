@@ -7,6 +7,10 @@ describe("ThunderID proxy scopes", () => {
     expect(scopeForPath("/check/full")).toBe("verify:read");
     expect(scopeForPath("/feedback")).toBe("verify:read");
     expect(scopeForPath("/agent/chat")).toBe("agent:access");
+    expect(scopeForPath("/flights/search")).toBe("verify:read");
+    expect(scopeForPath("/guidance/search")).toBe("verify:read");
+    expect(scopeForPath("/identity/status")).toBeNull();
+    expect(scopeForPath("/identity/agents")).toBeNull();
     expect(scopeForPath("/health")).toBeNull();
   });
 });

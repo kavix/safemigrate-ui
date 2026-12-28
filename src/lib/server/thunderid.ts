@@ -93,7 +93,14 @@ function postForm(url: string, body: string, authorization: string): Promise<{ s
 
 export function scopeForPath(path: string): "verify:read" | "agent:access" | null {
   if (path.startsWith("/agent/chat")) return "agent:access";
-  if (path.startsWith("/check/") || path.startsWith("/feedback")) return "verify:read";
+  if (
+    path.startsWith("/check/") ||
+    path.startsWith("/feedback") ||
+    path.startsWith("/flights/") ||
+    path.startsWith("/guidance/")
+  ) {
+    return "verify:read";
+  }
   return null;
 }
 

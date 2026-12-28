@@ -241,6 +241,87 @@ export interface AgentChatResponse {
   reply: string;
 }
 
+export interface IdentityStatusResponse {
+  enabled: boolean;
+  reachable: boolean;
+  protects_checks: boolean;
+  protects_chat: boolean;
+  protects_booking: boolean;
+  protects_guidance: boolean;
+  worker_login_required: boolean;
+}
+
+export type IdentityAgentRole = "coordinator" | "agency" | "flight" | "telegram" | "api";
+
+export interface IdentityAgentStatus {
+  name: string;
+  role: IdentityAgentRole;
+  credentials_configured: boolean;
+  a2a_url?: string | null;
+  card_public?: boolean | null;
+  tasks_require_token?: boolean | null;
+}
+
+export interface IdentityAgentsResponse {
+  enabled: boolean;
+  reachable: boolean;
+  agents: IdentityAgentStatus[];
+}
+
+export interface FlightOffer {
+  offer_id: string;
+  airline: string;
+  flight_number: string;
+  origin_airport: string;
+  destination_airport: string;
+  destination_city: string;
+  destination_country: string;
+  departure_date: string;
+  departure_time: string;
+  arrival_time: string;
+  fare_lkr: number;
+  seats_left: number;
+  source_url: string;
+}
+
+export interface FlightBooking {
+  booking_id: string;
+  offer_id: string;
+  airline: string;
+  flight_number: string;
+  origin_airport: string;
+  destination_airport: string;
+  destination_city: string;
+  destination_country: string;
+  departure_date: string;
+  passengers: number;
+  amount_lkr: number;
+  status: "held" | "paid";
+  payment_method?: "agency_counter" | "bank_transfer" | null;
+  source_url: string;
+}
+
+export interface GuidanceHit {
+  id: string;
+  title: string;
+  text: string;
+  source_url: string;
+  score: number;
+  backend: string;
+}
+
+export interface GuidanceSearchResponse {
+  backend: string;
+  hits: GuidanceHit[];
+  disclaimer: string;
+}
+
+export interface FlightSearchResponse {
+  origin_airport: string;
+  offers: FlightOffer[];
+  guidance: GuidanceHit[];
+}
+
 export function isEmergencyHelp(
   result: FullCheckResponse,
 ): result is EmergencyHelpResponse {

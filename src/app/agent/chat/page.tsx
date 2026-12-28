@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { IdentityBanner } from "@/components/IdentityBanner";
+import { OfficialFacts } from "@/components/OfficialFacts";
+import { PageIntro } from "@/components/PageIntro";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
+import type { GuidanceHit } from "@/lib/api/types";
 import { getOrCreateSessionId, loadChat, resetSessionId, saveChat } from "@/lib/session";
 import { containsSensitiveId, redactSensitiveText } from "@/lib/privacy";
 
@@ -33,6 +37,7 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [facts, setFacts] = useState<GuidanceHit[]>([]);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -57,11 +62,15 @@ export default function ChatPage() {
     setBusy(true);
     setError(null);
     try {
-      const reply = await api.chat({
-        message: cleaned,
-        session_id: getOrCreateSessionId(),
-        user_id: "web-user",
-      });
+      const [reply, guidance] = await Promise.all([
+        api.chat({
+          message: cleaned,
+          session_id: getOrCreateSessionId(),
+          user_id: "web-user",
+        }),
+        api.searchGuidance({ query: cleaned, limit: 3 }).catch(() => ({ hits: [] as GuidanceHit[], backend: "", disclaimer: "" })),
+      ]);
+      setFacts(guidance.hits);
       window.sessionStorage.setItem("safemigrate.session_id", reply.session_id);
       const withReply = [...next, { role: "assistant" as const, text: reply.reply }];
       setMessages(withReply);
@@ -84,28 +93,26 @@ export default function ChatPage() {
     t.starterVacancy,
     t.starterContract,
     t.starterFlight,
-    t.call1989,
   ];
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">{t.chatTitle}</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">{t.chatHint}</p>
-        </div>
+        <PageIntro title={t.startChat} hint={t.chatHint} />
         <button
           className="btn-secondary"
           type="button"
           onClick={() => {
             resetSessionId();
             setMessages([]);
+            setFacts([]);
             setError(null);
           }}
         >
           {t.newSession}
         </button>
       </div>
+      <IdentityBanner />
       <div className="flex flex-wrap gap-2">
         {starters.map((starter) => (
           <button
@@ -113,13 +120,16 @@ export default function ChatPage() {
             className="min-h-11 rounded-full border border-black/10 bg-white px-4 py-2 text-sm"
             type="button"
             disabled={busy}
-            onClick={() => void send(starter === t.call1989 ? "I need urgent help. Please show official contacts and SLBFE 1989." : starter)}
+            onClick={() => void send(starter)}
           >
             {starter}
           </button>
         ))}
-        <Link className="inline-flex min-h-11 items-center rounded-full border border-black/10 bg-white px-4 py-2 text-sm" href="/check/agency">
-          {t.startAgency}
+        <a className="inline-flex min-h-11 items-center rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-semibold" href="tel:1989">
+          {t.call1989}
+        </a>
+        <Link className="inline-flex min-h-11 items-center rounded-full border border-black/10 bg-white px-4 py-2 text-sm" href="/check/full">
+          {t.startFull}
         </Link>
       </div>
       <div className="panel min-h-56 space-y-3" aria-live="polite">
@@ -148,6 +158,7 @@ export default function ChatPage() {
         {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
         <div ref={endRef} />
       </div>
+      <OfficialFacts hits={facts} />
       <form className="flex flex-col gap-2 sm:flex-row" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor="chat-input">
           {t.chatPlaceholder}

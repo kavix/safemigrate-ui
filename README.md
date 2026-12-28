@@ -7,7 +7,11 @@ The backend lives in [`kavix/safemigrate`](https://github.com/kavix/safemigrate)
 ## Features
 
 - Trilingual landing page (`si` / `ta` / `en`) with SLBFE `1989`
-- Agency, fee, flight-ticket, and full recruitment checks
+- Worker scenarios: job offer, agency, fee, promised ticket, flight booking, question, ThunderID, and urgent help
+- Agency, fee, promised-ticket, and full recruitment checks
+- Colombo flight search, seat hold, and payment confirmation without card numbers
+- ThunderID status, optional worker sign-in, and a public agents protection screen
+- Official SLBFE guidance retrieval with citations
 - Urgent help mode with official contacts
 - Assistant chat through `POST /agent/chat`
 - WebMCP tools for browser agents, with a non-WebMCP fallback
@@ -33,7 +37,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Deterministic checks work without an LLM key. Chat needs a backend model key such as `GOOGLE_API_KEY`.
 
-When the backend has `THUNDERID_ENABLED=true`, keep ThunderID client secrets in server-side env only. The local UI calls `/backend`, and the Next.js proxy attaches a SafeMigrate API token. Do not put `THUNDERID_*_CLIENT_SECRET` in any `NEXT_PUBLIC_` variable.
+When the backend has `THUNDERID_ENABLED=true`, keep ThunderID client secrets in server-side env only. The local UI calls `/backend`, and the Next.js proxy attaches a SafeMigrate API token. Open `/identity` to see ThunderID status. Workers can optionally sign in with ThunderID. Checks still work without login. Do not put `THUNDERID_*_CLIENT_SECRET` in any `NEXT_PUBLIC_` variable.
 
 ## GitHub Pages
 

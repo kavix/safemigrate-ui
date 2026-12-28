@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { CheckResult } from "@/components/CheckResult";
 import { Citation } from "@/components/Citation";
 import { Field } from "@/components/Field";
+import { PageIntro } from "@/components/PageIntro";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
@@ -23,7 +24,7 @@ export default function FeeCheckPage() {
 
   async function runCheck() {
     const amountLkr = Number(amount);
-    if (!Number.isFinite(amountLkr) || amountLkr < 0) {
+    if (!amount.trim() || !Number.isFinite(amountLkr) || amountLkr < 0) {
       setError(t.invalidAmount);
       return;
     }
@@ -64,12 +65,18 @@ export default function FeeCheckPage() {
         onReset={() => setResult(null)}
         extra={
           <section className="panel text-sm">
-            <p>
-              <strong>{t.maxFee}:</strong> {result.fee.max_fee_lkr ?? "—"} LKR
-            </p>
-            <p>
-              <strong>{t.difference}:</strong> {result.fee.difference_lkr ?? "—"}
-            </p>
+            {result.fee.max_fee_lkr != null ? (
+              <p>
+                <strong>{t.maxFee}:</strong> {result.fee.max_fee_lkr} LKR
+              </p>
+            ) : (
+              <p>{t.couldNotVerifyHint}</p>
+            )}
+            {result.fee.difference_lkr != null ? (
+              <p>
+                <strong>{t.difference}:</strong> {result.fee.difference_lkr} LKR
+              </p>
+            ) : null}
             {result.fee.outdated_warning ? <p className="mt-2">{t.outdatedFee}</p> : null}
             <div className="mt-2">
               <Citation url={result.fee.source_url} label={t.source} />
@@ -87,8 +94,7 @@ export default function FeeCheckPage() {
       toolname="safemigrate_form_check_fee"
       tooldescription="Check if a demanded recruitment fee in LKR exceeds official SLBFE limits"
     >
-      <h1 className="text-2xl font-semibold">{t.feeTitle}</h1>
-      <p className="text-sm text-[var(--muted)]">{t.feeHint}</p>
+      <PageIntro title={t.startFee} hint={t.feeHint} />
       <Field label={t.country}>
         <select
           className="control"
@@ -126,9 +132,11 @@ export default function FeeCheckPage() {
         />
       </Field>
       {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
-      <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
-        {busy ? t.loading : t.submit}
-      </button>
+      <div className="form-actions">
+        <button className="btn-primary" disabled={busy} type="submit" aria-busy={busy}>
+          {busy ? t.loading : t.submit}
+        </button>
+      </div>
     </form>
   );
 }

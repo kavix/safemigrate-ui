@@ -1,10 +1,24 @@
 import { expect, test } from "@playwright/test";
 
-test("landing page shows SLBFE 1989 and check entry points", async ({ page }) => {
+test("landing page shows SLBFE 1989 and worker scenarios", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /1989/i }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /agency/i }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /flight|ticket/i }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /what happened/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /i got a job offer/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /is this agency real/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /they asked me to pay a fee/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /they promised me a ticket/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /thunderid/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /sign in/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /i need to book a flight/i }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /webmcp/i })).toHaveCount(0);
+  await expect(page.getByText(/score/i)).toHaveCount(0);
+});
+
+test("promised ticket scenario is reachable", async ({ page }) => {
+  await page.goto("/check/flight");
+  await expect(page.getByRole("heading", { name: /they promised me a ticket/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /check this itinerary/i })).toBeVisible();
 });
 
 test("mocked WebMCP emergency tool can be registered", async ({ page }) => {

@@ -50,7 +50,7 @@ export function FeedbackForm({ checkId }: { checkId: number }) {
       className="panel space-y-3"
       onSubmit={onSubmit}
       toolname="safemigrate_form_feedback"
-      tooldescription="Submit helpfulness feedback for a completed check_id"
+      tooldescription="Submit whether this completed check was helpful"
     >
       <h2 className="font-semibold">{t.feedbackTitle}</h2>
       <Field label={t.comment} hint={t.commentHint}>
