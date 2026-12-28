@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
@@ -21,4 +19,6 @@ jobs:
       - run: npm run build
       - run: npm run build:pages
       - run: npm run typecheck
+      - name: Build UI image
+        run: docker build -t safemigrate-ui:k8s .
 

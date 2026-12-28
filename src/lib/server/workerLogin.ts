@@ -16,6 +16,17 @@ function thunderidBaseUrl(): string {
   return envFlag("THUNDERID_BASE_URL", "https://localhost:8090").replace(/\/$/, "");
 }
 
+function thunderidServerUrl(): string {
+  return envFlag("THUNDERID_INTERNAL_URL", thunderidBaseUrl()).replace(/\/$/, "");
+}
+
+export function publicOrigin(hostHeader: string, protoHeader = ""): string {
+  const host = hostHeader.trim() || "localhost:3000";
+  if (host.startsWith("127.0.0.1")) return "http://localhost:3000";
+  const proto = protoHeader.split(",")[0]?.trim() || (host.includes("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
 function sslVerify(): boolean {
   return ["1", "true", "yes"].includes(envFlag("THUNDERID_VERIFY_SSL", "false").toLowerCase());
 }
@@ -140,7 +151,7 @@ export async function exchangeCode(code: string, verifier: string, callbackUri: 
     code_verifier: verifier,
   }).toString();
   const authorization = `Basic ${Buffer.from(`${uiClientId()}:${uiClientSecret()}`).toString("base64")}`;
-  const response = await requestJson("POST", `${thunderidBaseUrl()}/oauth2/token`, {
+  const response = await requestJson("POST", `${thunderidServerUrl()}/oauth2/token`, {
     body,
     authorization,
     contentType: "application/x-www-form-urlencoded",
@@ -152,7 +163,7 @@ export async function exchangeCode(code: string, verifier: string, callbackUri: 
 }
 
 export async function fetchUserInfo(accessToken: string): Promise<Record<string, unknown>> {
-  const response = await requestJson("GET", `${thunderidBaseUrl()}/oauth2/userinfo`, {
+  const response = await requestJson("GET", `${thunderidServerUrl()}/oauth2/userinfo`, {
     authorization: `Bearer ${accessToken}`,
   });
   if (response.status >= 400) {
