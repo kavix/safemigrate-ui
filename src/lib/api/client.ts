@@ -9,6 +9,8 @@ import type {
   FeedbackResponse,
   FeeCheckRequest,
   FeeCheckResponse,
+  FlightCheckRequest,
+  FlightCheckResponse,
   FullCheckRequest,
   FullCheckResponse,
   HealthResponse,
@@ -17,14 +19,18 @@ import type {
 const DEFAULT_TIMEOUT_MS = 20000;
 const PRODUCTION_API_URL = "https://caring-consideration-production-16f7c195.up.railway.app";
 
+function isLocalApiUrl(value: string): boolean {
+  return /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?$/i.test(value);
+}
+
 export function getApiBaseUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SAFEMIGRATE_API_URL;
-  if (raw) return raw.replace(/\/$/, "");
+  const raw = process.env.NEXT_PUBLIC_SAFEMIGRATE_API_URL?.replace(/\/$/, "");
   if (typeof window !== "undefined") {
-    if (window.location.hostname.endsWith(".github.io")) return PRODUCTION_API_URL;
-    return "/backend";
+    if (window.location.hostname.endsWith(".github.io")) return raw || PRODUCTION_API_URL;
+    if (!raw || isLocalApiUrl(raw)) return "/backend";
+    return raw;
   }
-  return (process.env.SAFEMIGRATE_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+  return (process.env.SAFEMIGRATE_BACKEND_URL || raw || "http://127.0.0.1:8000").replace(/\/$/, "");
 }
 
 function redactForLog(value: unknown): unknown {
@@ -96,6 +102,8 @@ export const api = {
     request<AgencyCheckResponse>("/check/agency", { method: "POST", body: JSON.stringify(body) }),
   checkFee: (body: FeeCheckRequest) =>
     request<FeeCheckResponse>("/check/fee", { method: "POST", body: JSON.stringify(body) }),
+  checkFlight: (body: FlightCheckRequest) =>
+    request<FlightCheckResponse>("/check/flight", { method: "POST", body: JSON.stringify(body) }),
   checkFull: (body: FullCheckRequest) =>
     request<FullCheckResponse>("/check/full", { method: "POST", body: JSON.stringify(body) }),
   feedback: (body: FeedbackRequest) =>

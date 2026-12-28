@@ -9,6 +9,7 @@ SafeMigrate exposes the same FastAPI checks used by the worker UI as WebMCP tool
 | `safemigrate_check_agency` | `POST /check/agency` |
 | `safemigrate_get_agency` | `GET /agencies/{agency_id}` |
 | `safemigrate_check_fee` | `POST /check/fee` |
+| `safemigrate_check_flight` | `POST /check/flight` |
 | `safemigrate_run_full_check` | `POST /check/full` |
 | `safemigrate_emergency_triage` | `POST /check/full` emergency pre-router |
 | `safemigrate_agent_chat` | `POST /agent/chat` |

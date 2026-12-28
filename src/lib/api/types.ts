@@ -75,6 +75,28 @@ export interface FeeCheckResult {
   source_url?: string | null;
 }
 
+export interface FlightTicketFacts {
+  airline?: string | null;
+  flight_number?: string | null;
+  origin_airport?: string | null;
+  destination_airport?: string | null;
+  departure_date?: string | null;
+  trip_type?: "one_way" | "return" | null;
+  ticket_fee_lkr?: number | null;
+  sanitized_text: string;
+  readable: boolean;
+}
+
+export interface FlightCheckResult {
+  status: "matched" | "mismatch" | "could_not_verify";
+  facts: FlightTicketFacts;
+  matched_route_id?: string | null;
+  destination_country?: string | null;
+  missing_key_data: boolean;
+  findings: Finding[];
+  source_url?: string | null;
+}
+
 export interface OfficialContact {
   id: string;
   body: string;
@@ -134,6 +156,15 @@ export interface FeeCheckRequest {
   language: LanguageCode;
 }
 
+export interface FlightCheckRequest {
+  ticket_text: string;
+  country?: string;
+  return_ticket_promised?: boolean;
+  ticket_fee_lkr?: number;
+  channel: string;
+  language: LanguageCode;
+}
+
 export interface FullCheckRequest {
   message_text?: string;
   agency_name?: string;
@@ -143,6 +174,9 @@ export interface FullCheckRequest {
   employer?: string;
   fee_lkr?: number;
   contract?: ContractExtractionResult;
+  ticket_text?: string;
+  return_ticket_promised?: boolean;
+  ticket_fee_lkr?: number;
   channel: string;
   language: LanguageCode;
 }
@@ -173,6 +207,12 @@ export interface AgencyCheckResponse {
 export interface FeeCheckResponse {
   check_id: number;
   fee: FeeCheckResult;
+  verdict: RiskVerdict;
+}
+
+export interface FlightCheckResponse {
+  check_id: number;
+  flight: FlightCheckResult;
   verdict: RiskVerdict;
 }
 

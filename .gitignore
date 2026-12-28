@@ -9,5 +9,6 @@ test-results/
 .env
 .env.local
 .env.*.local
+.pages-skip-backend/
 .DS_Store
 *.log

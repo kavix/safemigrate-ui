@@ -7,7 +7,7 @@ The backend lives in [`kavix/safemigrate`](https://github.com/kavix/safemigrate)
 ## Features
 
 - Trilingual landing page (`si` / `ta` / `en`) with SLBFE `1989`
-- Agency, fee, and full recruitment checks
+- Agency, fee, flight-ticket, and full recruitment checks
 - Urgent help mode with official contacts
 - Assistant chat through `POST /agent/chat`
 - WebMCP tools for browser agents, with a non-WebMCP fallback
@@ -33,11 +33,13 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Deterministic checks work without an LLM key. Chat needs a backend model key such as `GOOGLE_API_KEY`.
 
+When the backend has `THUNDERID_ENABLED=true`, keep ThunderID client secrets in server-side env only. The local UI calls `/backend`, and the Next.js proxy attaches a SafeMigrate API token. Do not put `THUNDERID_*_CLIENT_SECRET` in any `NEXT_PUBLIC_` variable.
+
 ## GitHub Pages
 
 The static site is published at [https://kavix.github.io/safemigrate-ui/](https://kavix.github.io/safemigrate-ui/).
 
-GitHub Pages cannot run the Next.js `/backend` rewrite, so the Pages build calls the Railway API directly:
+GitHub Pages cannot run the Next.js `/backend` proxy, so the Pages build calls the Railway API directly:
 
 ```bash
 npm run build:pages
