@@ -236,9 +236,22 @@ export interface FeedbackResponse {
   status: string;
 }
 
+export interface AgentTraceStep {
+  specialist: string;
+  tool?: string | null;
+  source_urls: string[];
+  kind: string;
+}
+
 export interface AgentChatResponse {
   session_id: string;
   reply: string;
+  traces?: AgentTraceStep[];
+  specialists?: string[];
+  tools?: string[];
+  source_urls?: string[];
+  verdict?: VerdictLabel | null;
+  emergency?: boolean;
 }
 
 export interface IdentityStatusResponse {
@@ -249,6 +262,12 @@ export interface IdentityStatusResponse {
   protects_booking: boolean;
   protects_guidance: boolean;
   worker_login_required: boolean;
+  worker_permissions?: {
+    chat: string;
+    checks: string;
+    booking: string;
+    guidance: string;
+  };
 }
 
 export type IdentityAgentRole = "coordinator" | "agency" | "flight" | "telegram" | "api";
@@ -313,6 +332,20 @@ export interface GuidanceHit {
 export interface GuidanceSearchResponse {
   backend: string;
   hits: GuidanceHit[];
+  disclaimer: string;
+}
+
+export interface MlLabelResult {
+  task: string;
+  label: "positive" | "negative" | string;
+  probability: number;
+  used_model: boolean;
+  model_name: string;
+}
+
+export interface MlClassifyResponse {
+  emergency: MlLabelResult;
+  scam: MlLabelResult;
   disclaimer: string;
 }
 

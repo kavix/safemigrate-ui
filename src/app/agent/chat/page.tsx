@@ -5,10 +5,11 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { IdentityBanner } from "@/components/IdentityBanner";
 import { OfficialFacts } from "@/components/OfficialFacts";
 import { PageIntro } from "@/components/PageIntro";
+import { RequireSignIn } from "@/components/RequireSignIn";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
-import type { GuidanceHit } from "@/lib/api/types";
+import type { AgentTraceStep, GuidanceHit, VerdictLabel } from "@/lib/api/types";
 import { getOrCreateSessionId, loadChat, resetSessionId, saveChat } from "@/lib/session";
 import { containsSensitiveId, redactSensitiveText } from "@/lib/privacy";
 
@@ -38,6 +39,8 @@ export default function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [facts, setFacts] = useState<GuidanceHit[]>([]);
+  const [traces, setTraces] = useState<AgentTraceStep[]>([]);
+  const [verdict, setVerdict] = useState<VerdictLabel | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -71,6 +74,8 @@ export default function ChatPage() {
         api.searchGuidance({ query: cleaned, limit: 3 }).catch(() => ({ hits: [] as GuidanceHit[], backend: "", disclaimer: "" })),
       ]);
       setFacts(guidance.hits);
+      setTraces(reply.traces || []);
+      setVerdict(reply.verdict || null);
       window.sessionStorage.setItem("safemigrate.session_id", reply.session_id);
       const withReply = [...next, { role: "assistant" as const, text: reply.reply }];
       setMessages(withReply);
@@ -96,6 +101,7 @@ export default function ChatPage() {
   ];
 
   return (
+    <RequireSignIn permission="chat">
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageIntro title={t.startChat} hint={t.chatHint} />
@@ -106,6 +112,8 @@ export default function ChatPage() {
             resetSessionId();
             setMessages([]);
             setFacts([]);
+            setTraces([]);
+            setVerdict(null);
             setError(null);
           }}
         >
@@ -158,6 +166,41 @@ export default function ChatPage() {
         {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
         <div ref={endRef} />
       </div>
+      {verdict ? (
+        <p className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold">
+          {t.deterministicVerdict}: {verdict}
+        </p>
+      ) : null}
+      {traces.length ? (
+        <section className="panel space-y-3">
+          <h2 className="text-lg font-semibold">{t.tracesTitle}</h2>
+          <p className="text-sm text-[var(--muted)]">{t.tracesHint}</p>
+          <ul className="space-y-2 text-sm">
+            {traces.map((step, index) => (
+              <li key={`${step.specialist}-${step.tool || "run"}-${index}`} className="rounded-2xl bg-white px-4 py-3">
+                <p>
+                  <span className="font-semibold">{t.specialistLabel}:</span> {step.specialist}
+                </p>
+                {step.tool ? (
+                  <p>
+                    <span className="font-semibold">{t.toolLabel}:</span> {step.tool}
+                  </p>
+                ) : null}
+                {step.source_urls.length ? (
+                  <p>
+                    <span className="font-semibold">{t.source}:</span>{" "}
+                    {step.source_urls.map((url) => (
+                      <a key={url} className="mr-2 underline" href={url} rel="noreferrer" target="_blank">
+                        {url}
+                      </a>
+                    ))}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <OfficialFacts hits={facts} />
       <form className="flex flex-col gap-2 sm:flex-row" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor="chat-input">
@@ -175,5 +218,6 @@ export default function ChatPage() {
         </button>
       </form>
     </div>
+    </RequireSignIn>
   );
 }

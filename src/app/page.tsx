@@ -7,6 +7,7 @@ export default function HomePage() {
   const { t } = useLanguage();
   const scenarios = [
     { href: "/check/full", title: t.startFull, hint: t.fullHint, featured: true },
+    { href: "/check/wording", title: t.startWording, hint: t.wordingHint },
     { href: "/check/agency", title: t.startAgency, hint: t.agencyHint },
     { href: "/check/fee", title: t.startFee, hint: t.feeHint },
     { href: "/check/flight", title: t.startFlight, hint: t.flightHint },

@@ -101,7 +101,8 @@ export function scopeForPath(path: string): "verify:read" | "agent:access" | nul
     path.startsWith("/check/") ||
     path.startsWith("/feedback") ||
     path.startsWith("/flights/") ||
-    path.startsWith("/guidance/")
+    path.startsWith("/guidance/") ||
+    path.startsWith("/ml/classify")
   ) {
     return "verify:read";
   }

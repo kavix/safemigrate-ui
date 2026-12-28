@@ -5,6 +5,7 @@ import { Field } from "@/components/Field";
 import { IdentityBanner } from "@/components/IdentityBanner";
 import { OfficialFacts } from "@/components/OfficialFacts";
 import { PageIntro } from "@/components/PageIntro";
+import { RequireSignIn } from "@/components/RequireSignIn";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
@@ -72,6 +73,7 @@ export default function BookFlightPage() {
   }
 
   return (
+    <RequireSignIn permission="booking">
     <div className="space-y-4">
       <PageIntro title={t.bookTitle} hint={t.bookHint} />
       <IdentityBanner />
@@ -158,5 +160,6 @@ export default function BookFlightPage() {
       ) : null}
       <OfficialFacts hits={guidance} />
     </div>
+    </RequireSignIn>
   );
 }

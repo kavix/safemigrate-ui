@@ -8,6 +8,7 @@ describe("WebMCP tools", () => {
     const names = WEBMCP_TOOLS.map((tool) => tool.name);
     expect(names).toEqual(
       expect.arrayContaining([
+        "safemigrate_check_wording",
         "safemigrate_check_agency",
         "safemigrate_get_agency",
         "safemigrate_check_fee",

@@ -5,6 +5,7 @@ import { CheckResult } from "@/components/CheckResult";
 import { EmergencyHelp } from "@/components/EmergencyHelp";
 import { Field } from "@/components/Field";
 import { PageIntro } from "@/components/PageIntro";
+import { RequireSignIn } from "@/components/RequireSignIn";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
@@ -135,21 +136,24 @@ export default function FullCheckPage() {
 
   if (result && result.mode === "verification") {
     return (
-      <CheckResult
-        checkId={result.check_id}
-        verdict={result.verdict}
-        handoff={result.handoff}
-        onReset={() => {
-          setResult(null);
-          setStep("form");
-        }}
-      />
+      <RequireSignIn permission="checks">
+        <CheckResult
+          checkId={result.check_id}
+          verdict={result.verdict}
+          handoff={result.handoff}
+          onReset={() => {
+            setResult(null);
+            setStep("form");
+          }}
+        />
+      </RequireSignIn>
     );
   }
 
   const shown = (value: string) => value.trim() || t.notProvided;
 
   return (
+    <RequireSignIn permission="checks">
     <form
       className="panel space-y-4"
       onSubmit={onSubmit}
@@ -333,5 +337,6 @@ export default function FullCheckPage() {
         </button>
       </div>
     </form>
+    </RequireSignIn>
   );
 }

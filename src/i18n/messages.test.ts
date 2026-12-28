@@ -11,6 +11,10 @@ describe("i18n", () => {
       expect(messages[language].backHome.length).toBeGreaterThan(5);
       expect(messages[language].callBeforePay).toContain("1989");
       expect(messages[language].startFull.length).toBeGreaterThan(5);
+      expect(messages[language].startWording.length).toBeGreaterThan(5);
+      expect(messages[language].wordingDisclaimer).toContain("1989");
+      expect(messages[language].wordingNextEmergency).toContain("1989");
+      expect(messages[language].wordingHint.toLowerCase()).not.toMatch(/\bsafe\b/);
       expect(messages[language].checkItinerary.length).toBeGreaterThan(5);
       expect(messages[language].identityNav).toMatch(/ThunderID/);
       expect(messages[language].agentsTitle.length).toBeGreaterThan(5);

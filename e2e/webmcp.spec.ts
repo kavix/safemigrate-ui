@@ -5,6 +5,7 @@ test("landing page shows SLBFE 1989 and worker scenarios", async ({ page }) => {
   await expect(page.getByRole("link", { name: /1989/i }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: /what happened/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /i got a job offer/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /does this message sound dangerous/i }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /is this agency real/i }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /they asked me to pay a fee/i }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /they promised me a ticket/i }).first()).toBeVisible();
@@ -19,6 +20,13 @@ test("promised ticket scenario is reachable", async ({ page }) => {
   await page.goto("/check/flight");
   await expect(page.getByRole("heading", { name: /they promised me a ticket/i })).toBeVisible();
   await expect(page.getByRole("button", { name: /check this itinerary/i })).toBeVisible();
+});
+
+test("wording check page is reachable", async ({ page }) => {
+  await page.goto("/check/wording");
+  await expect(page.getByRole("heading", { name: /check the wording/i })).toBeVisible();
+  await expect(page.getByText(/does not give a verdict/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: /check/i })).toBeVisible();
 });
 
 test("mocked WebMCP emergency tool can be registered", async ({ page }) => {

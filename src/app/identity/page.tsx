@@ -35,7 +35,22 @@ export default function IdentityPage() {
       {loginState === "unavailable" ? <StatusMessage tone="error">{t.loginUnavailable}</StatusMessage> : null}
       <section className="panel space-y-3">
         <p className="text-lg font-semibold">{ready ? t.identityProtected : status?.enabled ? t.identityOffline : t.identityDisabled}</p>
-        <p className="text-sm text-[var(--muted)]">{t.identityNoLogin}</p>
+        <p className="text-sm text-[var(--muted)]">
+          {status?.worker_login_required ? t.identityLoginRequired : t.identityNoLogin}
+        </p>
+        {status?.worker_permissions ? (
+          <ul className="list-disc space-y-2 pl-5 text-sm">
+            <li>
+              {t.permissionChat}: {status.worker_permissions.chat}
+            </li>
+            <li>
+              {t.permissionChecks}: {status.worker_permissions.checks}
+            </li>
+            <li>
+              {t.permissionBooking}: {status.worker_permissions.booking}
+            </li>
+          </ul>
+        ) : null}
         {session.signedIn ? (
           <div className="space-y-3">
             <p className="text-sm font-semibold">

@@ -6,6 +6,7 @@ import {
   exchangeCode,
   fetchUserInfo,
   readSignedPayload,
+  scopesFromAccessToken,
   sessionFromUser,
   signPayload,
 } from "@/lib/server/workerLogin";
@@ -37,7 +38,11 @@ export async function GET(request: NextRequest) {
     const user = await fetchUserInfo(accessToken);
     const returnTo = start.returnTo.startsWith("/") ? start.returnTo : "/identity";
     const response = NextResponse.redirect(new URL(returnTo, request.url));
-    response.cookies.set(SESSION_COOKIE, signPayload(sessionFromUser(user)), cookieOptions(8 * 60 * 60));
+    response.cookies.set(
+      SESSION_COOKIE,
+      signPayload(sessionFromUser(user, scopesFromAccessToken(accessToken))),
+      cookieOptions(8 * 60 * 60),
+    );
     response.cookies.set(OIDC_COOKIE, "", cookieOptions(0));
     return response;
   } catch (error) {

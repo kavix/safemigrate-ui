@@ -31,7 +31,7 @@ export function IdentityBanner() {
   return (
     <p className="rounded-2xl bg-teal-50 px-4 py-3 text-sm text-[var(--navy)]">
       {protectedNow ? t.identityBannerOn : t.identityBannerOff}{" "}
-      {session.signedIn ? t.signedInWithThunderId : t.loginOptional}{" "}
+      {session.signedIn ? t.signedInWithThunderId : status?.worker_login_required ? t.loginRequired : t.loginOptional}{" "}
       <Link className="font-semibold underline" href="/identity">
         {t.identityNav}
       </Link>

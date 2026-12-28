@@ -17,6 +17,7 @@ import type {
   FullCheckResponse,
   GuidanceSearchResponse,
   HealthResponse,
+  MlClassifyResponse,
   IdentityAgentsResponse,
   IdentityStatusResponse,
 } from "./types";
@@ -129,4 +130,6 @@ export const api = {
     request<FlightBooking>("/flights/pay", { method: "POST", body: JSON.stringify(body) }),
   searchGuidance: (body: { query: string; limit?: number }) =>
     request<GuidanceSearchResponse>("/guidance/search", { method: "POST", body: JSON.stringify(body) }),
+  classifyWording: (body: { text: string }) =>
+    request<MlClassifyResponse>("/ml/classify", { method: "POST", body: JSON.stringify(body) }),
 };

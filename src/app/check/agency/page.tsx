@@ -5,6 +5,7 @@ import { CheckResult } from "@/components/CheckResult";
 import { Citation } from "@/components/Citation";
 import { Field } from "@/components/Field";
 import { PageIntro } from "@/components/PageIntro";
+import { RequireSignIn } from "@/components/RequireSignIn";
 import { errorText, StatusMessage } from "@/components/StatusMessage";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { api } from "@/lib/api/client";
@@ -98,6 +99,7 @@ export default function AgencyCheckPage() {
   }
 
   return (
+    <RequireSignIn permission="checks">
     <form
       className="panel space-y-4"
       onSubmit={onSubmit}
@@ -146,5 +148,6 @@ export default function AgencyCheckPage() {
         </button>
       </div>
     </form>
+    </RequireSignIn>
   );
 }

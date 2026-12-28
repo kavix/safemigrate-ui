@@ -7,8 +7,9 @@ The backend lives in [`kavix/safemigrate`](https://github.com/kavix/safemigrate)
 ## Features
 
 - Trilingual landing page (`si` / `ta` / `en`) with SLBFE `1989`
-- Worker scenarios: job offer, agency, fee, promised ticket, flight booking, question, ThunderID, and urgent help
+- Worker scenarios: job offer, message wording, agency, fee, promised ticket, flight booking, question, ThunderID, and urgent help
 - Agency, fee, promised-ticket, and full recruitment checks
+- Wording check at `/check/wording` for urgent or scam-like message text, with official facts and a path to `/help` or `/check/full`. This page is advisory and never returns a verdict.
 - Colombo flight search, seat hold, and payment confirmation without card numbers
 - ThunderID status, optional worker sign-in, and a public agents protection screen
 - Official SLBFE guidance retrieval with citations

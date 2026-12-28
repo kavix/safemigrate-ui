@@ -6,7 +6,7 @@ export const OIDC_COOKIE = "safemigrate.oidc";
 export const SESSION_COOKIE = "safemigrate.session";
 
 type OidcStart = { verifier: string; state: string; nonce: string; returnTo: string; redirectUri: string };
-type WorkerSession = { sub: string; name: string; exp: number };
+type WorkerSession = { sub: string; name: string; exp: number; scopes: string[] };
 
 function envFlag(name: string, fallback = ""): string {
   return (process.env[name] || fallback).trim();
@@ -172,7 +172,44 @@ export async function fetchUserInfo(accessToken: string): Promise<Record<string,
   return response.json;
 }
 
-export function sessionFromUser(user: Record<string, unknown>): WorkerSession {
+function claimList(value: unknown): string[] {
+  if (typeof value === "string") return value.split(/[\s,]+/).filter(Boolean);
+  if (Array.isArray(value)) return value.map(String).map((item) => item.trim()).filter(Boolean);
+  return [];
+}
+
+export function scopesFromAccessToken(token: string): string[] {
+  const payload = token.split(".")[1];
+  if (!payload) return [];
+  try {
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      scope?: unknown;
+      scp?: unknown;
+      roles?: unknown;
+      role?: unknown;
+      groups?: unknown;
+    };
+    const scopes = [...new Set([...claimList(claims.scope), ...claimList(claims.scp)])];
+    const roles = [...claimList(claims.roles), ...claimList(claims.role), ...claimList(claims.groups)];
+    if (roles.some((role) => /worker/i.test(role))) {
+      if (!scopes.includes("verify:read")) scopes.push("verify:read");
+      if (!scopes.includes("agent:access")) scopes.push("agent:access");
+    }
+    return scopes;
+  } catch {
+    return [];
+  }
+}
+
+const API_SCOPES = new Set(["verify:read", "verify:write", "agent:access"]);
+
+export function workerMayAccess(session: WorkerSession, scope: "verify:read" | "agent:access"): boolean {
+  const apiScopes = session.scopes.filter((item) => API_SCOPES.has(item));
+  if (!apiScopes.length) return true;
+  return apiScopes.includes(scope);
+}
+
+export function sessionFromUser(user: Record<string, unknown>, scopes: string[] = []): WorkerSession {
   const name =
     (typeof user.name === "string" && user.name) ||
     (typeof user.given_name === "string" && user.given_name) ||
@@ -182,13 +219,14 @@ export function sessionFromUser(user: Record<string, unknown>): WorkerSession {
     sub: typeof user.sub === "string" ? user.sub : "worker",
     name,
     exp: Date.now() + 8 * 60 * 60 * 1000,
+    scopes,
   };
 }
 
 export function readSession(cookieValue: string | undefined): WorkerSession | null {
   const session = readSignedPayload<WorkerSession>(cookieValue);
   if (!session || session.exp < Date.now()) return null;
-  return session;
+  return { ...session, scopes: Array.isArray(session.scopes) ? session.scopes : [] };
 }
 
 export function cookieOptions(maxAge: number) {

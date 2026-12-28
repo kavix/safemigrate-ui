@@ -182,6 +182,17 @@ type Messages = {
   signedInAs: string;
   signedInWithThunderId: string;
   loginOptional: string;
+  loginRequired: string;
+  signInToContinue: string;
+  identityLoginRequired: string;
+  permissionChat: string;
+  permissionChecks: string;
+  permissionBooking: string;
+  tracesTitle: string;
+  tracesHint: string;
+  specialistLabel: string;
+  toolLabel: string;
+  deterministicVerdict: string;
   loginFailed: string;
   loginUnavailable: string;
   agentsTitle: string;
@@ -199,6 +210,19 @@ type Messages = {
   agentsRoleFlight: string;
   agentsRoleTelegram: string;
   agentsRoleApi: string;
+  wordingTitle: string;
+  wordingHint: string;
+  startWording: string;
+  wordingNeedText: string;
+  wordingEmergency: string;
+  wordingEmergencyClear: string;
+  wordingScam: string;
+  wordingScamClear: string;
+  wordingConfidence: string;
+  wordingNextEmergency: string;
+  wordingNextScam: string;
+  wordingNextClear: string;
+  wordingDisclaimer: string;
   verdicts: Record<VerdictLabel, string>;
 };
 
@@ -357,7 +381,7 @@ export const messages: Record<LanguageCode, Messages> = {
     identityProtected: "ThunderID is protecting this website.",
     identityOffline: "ThunderID is switched on, but the identity service could not be reached.",
     identityDisabled: "ThunderID protection is switched off on this copy of SafeMigrate.",
-    identityNoLogin: "Sign-in is optional. Agency, fee, ticket, and job-offer checks still work without login. The website obtains a short-lived ThunderID token before each protected request. Secrets stay on the server.",
+    identityNoLogin: "When ThunderID is switched off, checks can run without worker sign-in. Secrets stay on the server.",
     identityCoversChecks: "Agency, fee, ticket, and job-offer checks are authorized before they run.",
     identityCoversChat: "Assistant chat is authorized before the coordinator replies.",
     identityCoversBooking: "Flight search, booking, and payment confirmation are authorized before they run.",
@@ -385,6 +409,17 @@ export const messages: Record<LanguageCode, Messages> = {
     signedInAs: "Signed in as",
     signedInWithThunderId: "Signed in with ThunderID.",
     loginOptional: "Sign-in is optional.",
+    loginRequired: "Sign in with ThunderID before chat, checks, or booking.",
+    signInToContinue: "Sign in to continue",
+    identityLoginRequired: "Sign in first. Chat needs the agent:access permission. Checks, booking, and official facts need verify:read.",
+    permissionChat: "Chat permission",
+    permissionChecks: "Checks permission",
+    permissionBooking: "Booking permission",
+    tracesTitle: "What the agents did",
+    tracesHint: "Each step shows the specialist, the tool it called, and the official source that came back.",
+    specialistLabel: "Specialist",
+    toolLabel: "Tool",
+    deterministicVerdict: "Official verdict",
     loginFailed: "ThunderID sign-in did not finish. Try again.",
     loginUnavailable: "ThunderID sign-in is not configured on this copy of SafeMigrate.",
     agentsTitle: "SafeMigrate agents",
@@ -402,6 +437,21 @@ export const messages: Record<LanguageCode, Messages> = {
     agentsRoleFlight: "Flight ticket checks",
     agentsRoleTelegram: "Telegram assistant",
     agentsRoleApi: "Website API",
+    wordingTitle: "Check the wording",
+    wordingHint:
+      "Paste a job ad or WhatsApp message. This looks for urgent danger or scam-like wording. It does not give a verdict.",
+    startWording: "Does this message sound dangerous?",
+    wordingNeedText: "Paste the job ad or message first.",
+    wordingEmergency: "This wording may describe urgent danger.",
+    wordingEmergencyClear: "No urgent-danger wording was flagged.",
+    wordingScam: "This wording may include scam-like recruitment pressure.",
+    wordingScamClear: "No scam-like wording was flagged.",
+    wordingConfidence: "Confidence",
+    wordingNextEmergency: "If you are in danger or your passport is held, call SLBFE 1989 now.",
+    wordingNextScam: "Do not pay or sign yet. Run the full job-offer check and call SLBFE 1989.",
+    wordingNextClear: "This is not a completed check. Use the job-offer check before you pay or sign.",
+    wordingDisclaimer:
+      "This wording check is advisory. SafeMigrate never declares a job or agency safe. Call SLBFE 1989.",
     verdicts: {
       "No red flags found": "No red flags found",
       "Check these points": "Check these points",
@@ -563,7 +613,7 @@ export const messages: Record<LanguageCode, Messages> = {
     identityProtected: "ThunderID මෙම වෙබ් අඩවිය ආරක්ෂා කරයි.",
     identityOffline: "ThunderID ක්‍රියාත්මකයි, නමුත් අනන්‍යතා සේවාවට ළඟා විය නොහැකි විය.",
     identityDisabled: "මෙම SafeMigrate පිටපතේ ThunderID ආරක්ෂාව ක්‍රියාවිරහිතයි.",
-    identityNoLogin: "පිවිසීම විකල්පයකි. ආයතන, ගාස්තු, ටිකට් සහ රැකියා යෝජනා පරීක්ෂා පිවිසීමකින් තොරව තවමත් ක්‍රියා කරයි. සෑම ආරක්ෂිත ඉල්ලීමකට පෙර වෙබ් අඩවිය කෙටි කාලීන ThunderID ටෝකනයක් ලබා ගනී. රහස්‍ය තොරතුරු සේවාදායකයේ පවතී.",
+    identityNoLogin: "ThunderID ක්‍රියාවිරහිත විට පරීක්ෂා සේවක පිවිසීමකින් තොරව ධාවනය විය හැක. රහස්‍ය තොරතුරු සේවාදායකයේ පවතී.",
     identityCoversChecks: "ආයතන, ගාස්තු, ටිකට් සහ රැකියා යෝජනා පරීක්ෂා ධාවනයට පෙර අවසර දේ.",
     identityCoversChat: "සම්බන්ධීකාරකයා පිළිතුරු දීමට පෙර සහායක සංවාදය අවසර දේ.",
     identityCoversBooking: "ගුවන් සෙවීම, වෙන්කිරීම සහ ගෙවීම් තහවුරු කිරීම ධාවනයට පෙර අවසර දේ.",
@@ -591,6 +641,17 @@ export const messages: Record<LanguageCode, Messages> = {
     signedInAs: "පිවිසී ඇත්තේ",
     signedInWithThunderId: "ThunderID සමඟ පිවිසී ඇත.",
     loginOptional: "පිවිසීම විකල්පයකි.",
+    loginRequired: "සංවාදය, පරීක්ෂා හෝ වෙන්කිරීමට පෙර ThunderID සමඟ පිවිසෙන්න.",
+    signInToContinue: "ඉදිරියට යාමට පිවිසෙන්න",
+    identityLoginRequired: "පළමුව පිවිසෙන්න. සංවාදයට agent:access අවසරය අවශ්‍යයි. පරීක්ෂා, වෙන්කිරීම සහ නිල කරුණු සඳහා verify:read අවශ්‍යයි.",
+    permissionChat: "සංවාද අවසරය",
+    permissionChecks: "පරීක්ෂා අවසරය",
+    permissionBooking: "වෙන්කිරීමේ අවසරය",
+    tracesTitle: "නියෝජිතයන් කළ දේ",
+    tracesHint: "සෑම පියවරකම විශේෂඥයා, භාවිත කළ මෙවලම සහ ආපසු ලැබුණු නිල මූලාශ්‍රය පෙන්වයි.",
+    specialistLabel: "විශේෂඥයා",
+    toolLabel: "මෙවලම",
+    deterministicVerdict: "නිල තීන්දුව",
     loginFailed: "ThunderID පිවිසීම අවසන් නොවීය. නැවත උත්සාහ කරන්න.",
     loginUnavailable: "මෙම SafeMigrate පිටපතේ ThunderID පිවිසීම සකසා නැත.",
     agentsTitle: "SafeMigrate නියෝජිතයන්",
@@ -608,6 +669,21 @@ export const messages: Record<LanguageCode, Messages> = {
     agentsRoleFlight: "ගුවන් ටිකට් පරීක්ෂා",
     agentsRoleTelegram: "Telegram සහායක",
     agentsRoleApi: "වෙබ් අඩවි API",
+    wordingTitle: "වචන පරීක්ෂා කරන්න",
+    wordingHint:
+      "රැකියා දැන්වීමක් හෝ WhatsApp පණිවිඩයක් අලවන්න. මෙය හදිසි අනතුරක් හෝ වංචා සහිත වචන සොයයි. එය තීන්දුවක් නොදේ.",
+    startWording: "මෙම පණිවිඩය අනතුරුදායකද?",
+    wordingNeedText: "පළමුව රැකියා දැන්වීම හෝ පණිවිඩය අලවන්න.",
+    wordingEmergency: "මෙම වචන හදිසි අනතුරක් විස්තර කරනවා විය හැක.",
+    wordingEmergencyClear: "හදිසි අනතුරු වචන සලකුණු නොවීය.",
+    wordingScam: "මෙම වචනවල වංචා සහිත බඳවා ගැනීමේ පීඩනයක් තිබිය හැක.",
+    wordingScamClear: "වංචා සහිත වචන සලකුණු නොවීය.",
+    wordingConfidence: "විශ්වාසය",
+    wordingNextEmergency: "ඔබ අනතුරේ නම් හෝ ගමන් බලපත්‍රය රඳවා ඇත්නම් දැන්ම SLBFE 1989 අමතන්න.",
+    wordingNextScam: "තවම ගෙවන්න එපා අත්සන් කරන්න එපා. සම්පූර්ණ රැකියා යෝජනා පරීක්ෂාව කර SLBFE 1989 අමතන්න.",
+    wordingNextClear: "මෙය සම්පූර්ණ පරීක්ෂාවක් නොවේ. ගෙවීමට හෝ අත්සන් කිරීමට පෙර රැකියා යෝජනා පරීක්ෂාව භාවිත කරන්න.",
+    wordingDisclaimer:
+      "මෙම වචන පරීක්ෂාව උපදේශනාත්මකයි. SafeMigrate කිසි විටෙක රැකියාවක් හෝ ආයතනයක් ආරක්ෂිත යැයි නොකියයි. SLBFE 1989 අමතන්න.",
     verdicts: {
       "No red flags found": "රතු කොඩි හමු නොවීය",
       "Check these points": "මෙම කරුණු පරීක්ෂා කරන්න",
@@ -769,7 +845,7 @@ export const messages: Record<LanguageCode, Messages> = {
     identityProtected: "ThunderID இந்த வலைத்தளத்தைப் பாதுகாக்கிறது.",
     identityOffline: "ThunderID இயக்கத்தில் உள்ளது, ஆனால் அடையாள சேவையை அணுக முடியவில்லை.",
     identityDisabled: "இந்த SafeMigrate நகலில் ThunderID பாதுகாப்பு அணைக்கப்பட்டுள்ளது.",
-    identityNoLogin: "உள்நுழைவு விருப்பமானது. முகவர், கட்டணம், டிக்கெட் மற்றும் வேலை வாய்ப்பு சரிபார்ப்புகள் உள்நுழைவு இல்லாமலும் இயங்கும். ஒவ்வொரு பாதுகாக்கப்பட்ட கோரிக்கைக்கும் முன் வலைத்தளம் குறுகிய கால ThunderID டோக்கனைப் பெறுகிறது. ரகசியங்கள் சேவையகத்தில் இருக்கும்.",
+    identityNoLogin: "ThunderID அணைக்கப்பட்டிருக்கும்போது பணியாளர் உள்நுழைவு இல்லாமல் சரிபார்ப்புகள் இயங்கலாம். ரகசியங்கள் சேவையகத்தில் இருக்கும்.",
     identityCoversChecks: "முகவர், கட்டணம், டிக்கெட் மற்றும் வேலை வாய்ப்பு சரிபார்ப்புகள் இயங்கும் முன் அனுமதிக்கப்படுகின்றன.",
     identityCoversChat: "ஒருங்கிணைப்பாளர் பதிலளிக்கும் முன் உதவியாளர் உரையாடல் அனுமதிக்கப்படுகிறது.",
     identityCoversBooking: "விமானத் தேடல், முன்பதிவு மற்றும் கட்டண உறுதிப்படுத்தல் இயங்கும் முன் அனுமதிக்கப்படுகின்றன.",
@@ -797,6 +873,17 @@ export const messages: Record<LanguageCode, Messages> = {
     signedInAs: "உள்நுழைந்தவர்",
     signedInWithThunderId: "ThunderID மூலம் உள்நுழைந்துள்ளீர்கள்.",
     loginOptional: "உள்நுழைவு விருப்பமானது.",
+    loginRequired: "உரையாடல், சரிபார்ப்பு அல்லது முன்பதிவுக்கு முன் ThunderID மூலம் உள்நுழைக.",
+    signInToContinue: "தொடர உள்நுழைக",
+    identityLoginRequired: "முதலில் உள்நுழைக. உரையாடலுக்கு agent:access அனுமதி தேவை. சரிபார்ப்பு, முன்பதிவு மற்றும் அதிகாரப்பூர்வ தகவல்களுக்கு verify:read தேவை.",
+    permissionChat: "உரையாடல் அனுமதி",
+    permissionChecks: "சரிபார்ப்பு அனுமதி",
+    permissionBooking: "முன்பதிவு அனுமதி",
+    tracesTitle: "முகவர்கள் செய்தவை",
+    tracesHint: "ஒவ்வொரு படியும் நிபுணர், அழைத்த கருவி மற்றும் திரும்பிய அதிகாரப்பூர்வ மூலத்தைக் காட்டுகிறது.",
+    specialistLabel: "நிபுணர்",
+    toolLabel: "கருவி",
+    deterministicVerdict: "அதிகாரப்பூர்வ முடிவு",
     loginFailed: "ThunderID உள்நுழைவு முடியவில்லை. மீண்டும் முயலவும்.",
     loginUnavailable: "இந்த SafeMigrate நகலில் ThunderID உள்நுழைவு அமைக்கப்படவில்லை.",
     agentsTitle: "SafeMigrate முகவர்கள்",
@@ -814,6 +901,21 @@ export const messages: Record<LanguageCode, Messages> = {
     agentsRoleFlight: "விமான டிக்கெட் சரிபார்ப்புகள்",
     agentsRoleTelegram: "Telegram உதவியாளர்",
     agentsRoleApi: "வலைத்தள API",
+    wordingTitle: "சொற்களைச் சரிபார்க்கவும்",
+    wordingHint:
+      "வேலை விளம்பரம் அல்லது WhatsApp செய்தியை ஒட்டவும். இது அவசர ஆபத்து அல்லது மோசடி போன்ற சொற்களைத் தேடுகிறது. இது முடிவைத் தராது.",
+    startWording: "இந்த செய்தி ஆபத்தானதாகத் தெரிகிறதா?",
+    wordingNeedText: "முதலில் வேலை விளம்பரம் அல்லது செய்தியை ஒட்டவும்.",
+    wordingEmergency: "இந்த சொற்கள் அவசர ஆபத்தை விவரிக்கலாம்.",
+    wordingEmergencyClear: "அவசர ஆபத்து சொற்கள் குறிக்கப்படவில்லை.",
+    wordingScam: "இந்த சொற்களில் மோசடி போன்ற ஆட்சேர்ப்பு அழுத்தம் இருக்கலாம்.",
+    wordingScamClear: "மோசடி போன்ற சொற்கள் குறிக்கப்படவில்லை.",
+    wordingConfidence: "நம்பிக்கை",
+    wordingNextEmergency: "நீங்கள் ஆபத்தில் இருந்தால் அல்லது கடவுச்சீட்டு வைத்திருக்கப்பட்டால் இப்போதே SLBFE 1989 ஐ அழைக்கவும்.",
+    wordingNextScam: "இன்னும் பணம் செலுத்தவோ கையெழுத்திடவோ வேண்டாம். முழு வேலை வாய்ப்பு சரிபார்ப்பை செய்து SLBFE 1989 ஐ அழைக்கவும்.",
+    wordingNextClear: "இது முழுமையான சரிபார்ப்பு அல்ல. பணம் செலுத்தும் அல்லது கையெழுத்திடும் முன் வேலை வாய்ப்பு சரிபார்ப்பைப் பயன்படுத்தவும்.",
+    wordingDisclaimer:
+      "இந்த சொல் சரிபார்ப்பு ஆலோசனை மட்டுமே. SafeMigrate ஒருபோதும் வேலை அல்லது முகவரை பாதுகாப்பானது என்று கூறாது. SLBFE 1989 ஐ அழைக்கவும்.",
     verdicts: {
       "No red flags found": "சிவப்பு எச்சரிக்கைகள் இல்லை",
       "Check these points": "இந்த புள்ளிகளைச் சரிபார்க்கவும்",
