@@ -48,6 +48,10 @@ function thunderidBaseUrl(): string {
   return envFlag("THUNDERID_BASE_URL", "https://localhost:8090").replace(/\/$/, "");
 }
 
+function thunderidServerUrl(): string {
+  return envFlag("THUNDERID_INTERNAL_URL", thunderidBaseUrl()).replace(/\/$/, "");
+}
+
 function sslVerify(): boolean {
   return ["1", "true", "yes"].includes(envFlag("THUNDERID_VERIFY_SSL", "false").toLowerCase());
 }
@@ -93,7 +97,15 @@ function postForm(url: string, body: string, authorization: string): Promise<{ s
 
 export function scopeForPath(path: string): "verify:read" | "agent:access" | null {
   if (path.startsWith("/agent/chat")) return "agent:access";
-  if (path.startsWith("/check/") || path.startsWith("/feedback")) return "verify:read";
+  if (
+    path.startsWith("/check/") ||
+    path.startsWith("/feedback") ||
+    path.startsWith("/flights/") ||
+    path.startsWith("/guidance/") ||
+    path.startsWith("/ml/classify")
+  ) {
+    return "verify:read";
+  }
   return null;
 }
 
@@ -115,7 +127,7 @@ export async function fetchApiToken(scope: "verify:read" | "agent:access"): Prom
     scope,
   }).toString();
   const authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`;
-  const response = await postForm(`${thunderidBaseUrl()}/oauth2/token`, body, authorization);
+  const response = await postForm(`${thunderidServerUrl()}/oauth2/token`, body, authorization);
   const token = typeof response.json.access_token === "string" ? response.json.access_token : "";
   if (response.status >= 400 || !token) {
     throw new Error("ThunderID token request failed.");

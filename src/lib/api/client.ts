@@ -9,11 +9,17 @@ import type {
   FeedbackResponse,
   FeeCheckRequest,
   FeeCheckResponse,
+  FlightBooking,
   FlightCheckRequest,
   FlightCheckResponse,
+  FlightSearchResponse,
   FullCheckRequest,
   FullCheckResponse,
+  GuidanceSearchResponse,
   HealthResponse,
+  MlClassifyResponse,
+  IdentityAgentsResponse,
+  IdentityStatusResponse,
 } from "./types";
 
 const DEFAULT_TIMEOUT_MS = 20000;
@@ -114,4 +120,16 @@ export const api = {
       body: JSON.stringify(body),
       timeoutMs: 45000,
     }),
+  identityStatus: () => request<IdentityStatusResponse>("/identity/status"),
+  identityAgents: () => request<IdentityAgentsResponse>("/identity/agents"),
+  searchFlights: (body: { destination_airport: string; departure_date: string; passengers: number }) =>
+    request<FlightSearchResponse>("/flights/search", { method: "POST", body: JSON.stringify(body) }),
+  holdFlight: (body: { offer_id: string; passengers: number }) =>
+    request<FlightBooking>("/flights/book", { method: "POST", body: JSON.stringify(body) }),
+  payFlight: (body: { booking_id: string; payment_method: "agency_counter" | "bank_transfer" }) =>
+    request<FlightBooking>("/flights/pay", { method: "POST", body: JSON.stringify(body) }),
+  searchGuidance: (body: { query: string; limit?: number }) =>
+    request<GuidanceSearchResponse>("/guidance/search", { method: "POST", body: JSON.stringify(body) }),
+  classifyWording: (body: { text: string }) =>
+    request<MlClassifyResponse>("/ml/classify", { method: "POST", body: JSON.stringify(body) }),
 };

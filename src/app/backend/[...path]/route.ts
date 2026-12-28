@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchApiToken, scopeForPath, thunderidEnabled } from "@/lib/server/thunderid";
+import { SESSION_COOKIE, readSession, workerMayAccess } from "@/lib/server/workerLogin";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,19 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   try {
     const scope = scopeForPath(suffix);
     if (scope && thunderidEnabled()) {
+      const session = readSession(request.cookies.get(SESSION_COOKIE)?.value);
+      if (!session) {
+        return NextResponse.json(
+          { detail: "Sign in with ThunderID before chat, checks, or booking. Call SLBFE 1989 if you need urgent help." },
+          { status: 401 },
+        );
+      }
+      if (!workerMayAccess(session, scope)) {
+        return NextResponse.json(
+          { detail: "This ThunderID worker role cannot use that SafeMigrate action." },
+          { status: 403 },
+        );
+      }
       headers.set("authorization", `Bearer ${await fetchApiToken(scope)}`);
     }
   } catch {

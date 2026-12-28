@@ -51,6 +51,7 @@ export default function HelpPage() {
 
   return (
     <div className="space-y-4">
+      <h1 className="sr-only">{t.helpTitle}</h1>
       <EmergencyHelp contacts={contacts} />
       <form className="panel space-y-4" onSubmit={onSubmit}>
         <h2 className="text-lg font-semibold">{t.findContacts}</h2>

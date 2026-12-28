@@ -3,19 +3,33 @@ import { spawnSync } from "node:child_process";
 
 const live = "src/app/backend";
 const parked = ".pages-skip-backend";
+const loginRoutes = ["login", "callback", "logout", "session"].map((name) => ({
+  live: `src/app/identity/${name}`,
+  parked: `.pages-skip-identity-${name}`,
+}));
+
+function parkDir(from, to) {
+  if (!existsSync(from)) return;
+  rmSync(to, { recursive: true, force: true });
+  cpSync(from, to, { recursive: true });
+  rmSync(from, { recursive: true, force: true });
+}
+
+function restoreDir(from, to) {
+  if (!existsSync(from)) return;
+  rmSync(to, { recursive: true, force: true });
+  cpSync(from, to, { recursive: true });
+  rmSync(from, { recursive: true, force: true });
+}
 
 function parkProxy() {
-  if (!existsSync(live)) return;
-  rmSync(parked, { recursive: true, force: true });
-  cpSync(live, parked, { recursive: true });
-  rmSync(live, { recursive: true, force: true });
+  parkDir(live, parked);
+  for (const route of loginRoutes) parkDir(route.live, route.parked);
 }
 
 function restoreProxy() {
-  if (!existsSync(parked)) return;
-  rmSync(live, { recursive: true, force: true });
-  cpSync(parked, live, { recursive: true });
-  rmSync(parked, { recursive: true, force: true });
+  restoreDir(parked, live);
+  for (const route of loginRoutes) restoreDir(route.parked, route.live);
 }
 
 parkProxy();

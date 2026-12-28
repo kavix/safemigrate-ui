@@ -10,6 +10,28 @@ function languageOf(value: unknown): LanguageCode {
 
 export const WEBMCP_TOOLS: ModelContextTool[] = [
   {
+    name: "safemigrate_check_wording",
+    description:
+      "Flag urgent or scam-like wording in a job ad or WhatsApp message. This is advisory only and never returns a SafeMigrate verdict.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: { type: "string" },
+      },
+      required: ["text"],
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    execute: async (input) => {
+      const clean = sanitizeToolInput(input);
+      const result = await api.classifyWording({ text: String(clean.text || "") });
+      window.dispatchEvent(new CustomEvent("safemigrate:wording-result", { detail: result }));
+      return wrapToolResult(
+        result,
+        "Wording check is advisory. It does not give a verdict. Call SLBFE 1989.",
+      );
+    },
+  },
+  {
     name: "safemigrate_check_agency",
     description:
       "Verify a Sri Lankan recruitment agency against SLBFE records. Never describe the result as safe.",
